@@ -8,13 +8,13 @@
 
 		<Assembly>"C:\Users\LYDANGHUY\PycharmProjects\MBS-RevitAddin\Addin\MBS.addin"</Assembly>
 
-		<AddInId> nguid </AddInId>
+		<AddInId>C45D6785-8277-4013-BE03-4D31E59D86CD</AddInId>
 
-		<FullClassName>LittleHelper.App</FullClassName>
+		<FullClassName>MBS.App</FullClassName>
 
-		<VendorId>TBG Consult AB</VendorId>
+		<Developer>Huy Ly, Bao Tran</Developer>
 
-		<VendorDescription>info@tbg-consult.com - www.tbg-consult.com </VendorDescription>
+		<VendorDescription>First demo</VendorDescription>
 
 	</AddIn>
 
