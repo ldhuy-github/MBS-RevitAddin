@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8" standalone="no"?>
+
+<RevitAddIns>
+
+	<AddIn Type="Application">
+
+		<Name>MBS</Name>
+
+		<Assembly>"C:\Users\LYDANGHUY\PycharmProjects\MBS-RevitAddin\Addin\MBS.addin"</Assembly>
+
+		<AddInId> nguid </AddInId>
+
+		<FullClassName>LittleHelper.App</FullClassName>
+
+		<VendorId>TBG Consult AB</VendorId>
+
+		<VendorDescription>info@tbg-consult.com - www.tbg-consult.com </VendorDescription>
+
+	</AddIn>
+
+</RevitAddIns>
