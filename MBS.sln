@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.12.35527.113
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MBS", "MBS\MBS.csproj", "{60874564-3527-4C7E-8E11-6FEB1B539230}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MBS.core", "MBS.core\MBS.core.csproj", "{39B1036C-EE17-424A-8AD4-33F75C91B3DA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MBS.res", "MBS.res\MBS.res.csproj", "{F14CBE24-5E68-44D2-8BC8-51585C63B771}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{60874564-3527-4C7E-8E11-6FEB1B539230}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{60874564-3527-4C7E-8E11-6FEB1B539230}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{60874564-3527-4C7E-8E11-6FEB1B539230}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{60874564-3527-4C7E-8E11-6FEB1B539230}.Release|Any CPU.Build.0 = Release|Any CPU
+		{39B1036C-EE17-424A-8AD4-33F75C91B3DA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{39B1036C-EE17-424A-8AD4-33F75C91B3DA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{39B1036C-EE17-424A-8AD4-33F75C91B3DA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{39B1036C-EE17-424A-8AD4-33F75C91B3DA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F14CBE24-5E68-44D2-8BC8-51585C63B771}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F14CBE24-5E68-44D2-8BC8-51585C63B771}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F14CBE24-5E68-44D2-8BC8-51585C63B771}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F14CBE24-5E68-44D2-8BC8-51585C63B771}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
