@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("MBS")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6924a412e2c8fa165c10e6fb3daac48f45c48efd")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+84778aa2b9a231bf70a1311cda1a0240844a85df")]
 [assembly: System.Reflection.AssemblyProductAttribute("MBS")]
 [assembly: System.Reflection.AssemblyTitleAttribute("MBS")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
