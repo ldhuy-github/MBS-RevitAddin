@@ -38,7 +38,7 @@ namespace MBS
                 //}
 
                 // Add logo to the button
-                Uri uriImage = new Uri(@"D:\LYDANGHUY\HYU\02 RESEARCH\202410-J-MP_BIM\01-REVIT ADD-IN\Github\MBS\Images\MBS-Logo-32x32.png");
+                Uri uriImage = new Uri(@"D:\LYDANGHUY\HYU\02 RESEARCH\202410-J-MP_BIM\01-REVIT ADD-IN\MBS-RevitAddin\MBS\Images\MBS-Logo-32x32.png");
                
                 pushButton.LargeImage = new BitmapImage(uriImage);                
             }

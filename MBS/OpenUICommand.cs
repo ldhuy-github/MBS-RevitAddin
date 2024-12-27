@@ -1,6 +1,8 @@
-﻿using Autodesk.Revit.Attributes;
+﻿using System.Windows.Forms;
+using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
+using MBS_Add_in;   
 
 namespace MBS
 {
@@ -21,33 +23,24 @@ namespace MBS
             ElementSet elements)
         {
             // Your command logic here
-            TaskDialog.Show("Open UI Command", "This is the Open UI Command.");
-            return Result.Succeeded;
+            //TaskDialog.Show("Open UI Command", "This is the Open UI Command.");
+            //return Result.Succeeded;
 
-            //try
-            //{
-            //    // Create an instance of the Mainform
-            //    Mainform mainForm = new Mainform();
+            UIApplication uiapp = commandData.Application;
+            Document doc = uiapp.ActiveUIDocument.Document;    
 
-            //    // Get the Revit main window handle
-            //    IntPtr revitWindowHandle = System.Diagnostics.Process.GetCurrentProcess().MainWindowHandle;
-
-            //    // Create a new WindowInteropHelper and set the owner to the Revit main window
-            //    WindowInteropHelper helper = new WindowInteropHelper(mainForm);
-            //    helper.Owner = revitWindowHandle;
-
-            //    // Show the form as a dialog
-            //    mainForm.ShowDialog();
-
-            //    return Result.Succeeded;
-            //}
-            //catch (Exception ex)
-            //{
-            //    message = ex.Message;
-            //    return Result.Failed;
-            //}
+            using(System.Windows.Forms.Form form = new Mainform())
+            {
+                if(form.ShowDialog() == DialogResult.OK)
+                {
+                    return Result.Succeeded;
+                }
+                else
+                {
+                    return Result.Cancelled;
+                }
+            }
         }
-
         #endregion
     }
 }
