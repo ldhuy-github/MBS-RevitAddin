@@ -1,11 +1,9 @@
 ﻿using Autodesk.Revit.DB;
 using Autodesk.Revit.Attributes;
 using Autodesk.Revit.UI;
-using Autodesk.Revit.UI.Selection;
-using System;
 using System.Reflection;
-using System.Windows.Media.Imaging; 
-
+using System.Windows.Media.Imaging;
+using System;
 
 namespace MBS
 {
@@ -21,30 +19,33 @@ namespace MBS
             {
                 // Create a new ribbon panel
                 RibbonPanel ribbonPanel = application.CreateRibbonPanel("MBS");
-                // Create a push button in the ribbon panel "MBS"
+
+                // Create a push button in the ribbon panel "MBS", to trigger a command "OpenUICommand"
                 string thisAssemblyPath = Assembly.GetExecutingAssembly().Location;
+
+                // Create button data
                 PushButtonData buttonData = new PushButtonData(
                 "MBS",
                 "Open UI",
                 thisAssemblyPath,
-                "MBS.ShowUICommand");
+                "MBS.OpenUICommand");
 
-                PushButton? pushButton = ribbonPanel.AddItem(buttonData) as PushButton;
-                if (pushButton == null)
-                {
-                    throw new InvalidOperationException("Failed to create the push button.");
-                }
+                // Create push button based on button data
+                PushButton pushButton = (PushButton)ribbonPanel.AddItem(buttonData);
+                //if (pushButton == null)
+                //{
+                //    throw new InvalidOperationException("Failed to create the push button.");
+                //}
 
                 // Add logo to the button
-                Uri uriImage = new Uri(@"D:\LYDANGHUY\HYU\02 RESEARCH\202410-J-MP_BIM\01-REVIT ADD-IN\MBS-demo\MBS\MBS-Logo-32x32.png");
-                BitmapImage largeImage = new BitmapImage(uriImage);
-                pushButton.LargeImage = largeImage;
+                Uri uriImage = new Uri(@"D:\LYDANGHUY\HYU\02 RESEARCH\202410-J-MP_BIM\01-REVIT ADD-IN\Github\MBS\Images\MBS-Logo-32x32.png");
+               
+                pushButton.LargeImage = new BitmapImage(uriImage);                
             }
             catch (Exception e)
             {
                 TaskDialog.Show("Error", e.Message);
             }
-
 
             return Result.Succeeded;
         }
@@ -52,25 +53,5 @@ namespace MBS
         {
             return Result.Succeeded;
         }
-
-        public async Task GetAvailableModules()
-        {
-            using (HttpClient client = new HttpClient())
-            {
-                try
-                {
-                    HttpResponseMessage response = await client.GetAsync("http://localhost:8000/bim/available-modules");
-                    response.EnsureSuccessStatusCode();
-                    string responseBody = await response.Content.ReadAsStringAsync();
-                    Console.WriteLine(responseBody);
-                }
-                catch (HttpRequestException e)
-                {
-                    Console.WriteLine("\nException Caught!");
-                    Console.WriteLine("Message :{0} ", e.Message);
-                }
-            }
-        }
-      
     }
 }
