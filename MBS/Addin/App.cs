@@ -1,9 +1,6 @@
 ﻿using Autodesk.Revit.DB;
 using Autodesk.Revit.Attributes;
 using Autodesk.Revit.UI;
-using System.Reflection;
-using System.Windows.Media.Imaging;
-using System;
 
 namespace MBS
 {
@@ -20,27 +17,18 @@ namespace MBS
                 // Create a new ribbon panel
                 RibbonPanel ribbonPanel = application.CreateRibbonPanel("MBS");
 
-                // Create a push button in the ribbon panel "MBS", to trigger a command "OpenUICommand"
-                string thisAssemblyPath = Assembly.GetExecutingAssembly().Location;
-
                 // Create button data
                 PushButtonData buttonData = new PushButtonData(
                 "MBS",
                 "Open UI",
-                thisAssemblyPath,
+                CoreAssembly.GetAssemblyLocation(),
                 "MBS.OpenUICommand");
 
                 // Create push button based on button data
                 PushButton pushButton = (PushButton)ribbonPanel.AddItem(buttonData);
-                //if (pushButton == null)
-                //{
-                //    throw new InvalidOperationException("Failed to create the push button.");
-                //}
 
-                // Add logo to the button
-                Uri uriImage = new Uri(@"D:\LYDANGHUY\HYU\02 RESEARCH\202410-J-MP_BIM\01-REVIT ADD-IN\Github\MBS\Images\MBS-Logo-32x32.png");
-               
-                pushButton.LargeImage = new BitmapImage(uriImage);                
+                // Set logo image for the button
+                pushButton.LargeImage = ResourceImage.GetIcon("MBS-Logo-32x32.png");                
             }
             catch (Exception e)
             {
