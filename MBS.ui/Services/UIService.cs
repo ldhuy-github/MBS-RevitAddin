@@ -1,5 +1,7 @@
 ﻿using Common;
 using MBS.Services;
+using MBS_Add_in;
+
 namespace MBS.ui
 {
     public class UIService : IUIService
@@ -13,7 +15,7 @@ namespace MBS.ui
                 List<AvailableModule> data = await _getAvailableModule.GetAvailableModuleAsync();
 
                 // Show Form1
-                Form1 form = new Form1(data);
+                Mainform form = new Mainform(data);
                 form.ShowDialog();
             }
             catch (Exception ex)
