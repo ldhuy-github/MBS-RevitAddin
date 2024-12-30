@@ -44,16 +44,20 @@
             Selected = new DataGridViewTextBoxColumn();
             Assign = new DataGridViewCheckBoxColumn();
             Check = new DataGridViewCheckBoxColumn();
-            ModuleStatus = new DataGridView();
-            dataGridViewTextBoxColumn1 = new DataGridViewTextBoxColumn();
-            dataGridViewTextBoxColumn2 = new DataGridViewTextBoxColumn();
-            dataGridViewTextBoxColumn3 = new DataGridViewTextBoxColumn();
-            dataGridViewCheckBoxColumn1 = new DataGridViewComboBoxColumn();
-            dataGridViewCheckBoxColumn2 = new DataGridViewTextBoxColumn();
-            ProductionYear = new DataGridViewTextBoxColumn();
+            availableModuleTable = new DataGridView();
+            module_id = new DataGridViewTextBoxColumn();
+            module_type_id = new DataGridViewTextBoxColumn();
+            production_year = new DataGridViewTextBoxColumn();
+            production_date = new DataGridViewTextBoxColumn();
+            status = new DataGridViewTextBoxColumn();
             LocationID = new DataGridViewTextBoxColumn();
-            CarbonCredits = new DataGridViewTextBoxColumn();
-            LastUpdate = new DataGridViewTextBoxColumn();
+            last_update = new DataGridViewTextBoxColumn();
+            last_update_by = new DataGridViewTextBoxColumn();
+            installation_date = new DataGridViewTextBoxColumn();
+            disassembly_date = new DataGridViewTextBoxColumn();
+            use_period = new DataGridViewTextBoxColumn();
+            carbon_credits = new DataGridViewTextBoxColumn();
+            carbon_loads = new DataGridViewTextBoxColumn();
             Select = new DataGridViewCheckBoxColumn();
             label3 = new Label();
             label4 = new Label();
@@ -63,12 +67,10 @@
             CL = new ListView();
             CC = new ListView();
             Logo = new PictureBox();
-            dataGridView1 = new DataGridView();
             ((System.ComponentModel.ISupportInitialize)Modulequantity).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)ModuleStatus).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)availableModuleTable).BeginInit();
             groupBox1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)Logo).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)dataGridView1).BeginInit();
             SuspendLayout();
             // 
             // label1
@@ -171,77 +173,66 @@
             Check.SortMode = DataGridViewColumnSortMode.Automatic;
             Check.Width = 50;
             // 
-            // ModuleStatus
+            // availableModuleTable
             // 
+            availableModuleTable.AllowUserToAddRows = false;
+            availableModuleTable.AllowUserToDeleteRows = false;
             dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleCenter;
             dataGridViewCellStyle2.Font = new Font("Arial Narrow", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            ModuleStatus.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle2;
-            ModuleStatus.BackgroundColor = SystemColors.ButtonHighlight;
-            ModuleStatus.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            ModuleStatus.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn1, dataGridViewTextBoxColumn2, dataGridViewTextBoxColumn3, dataGridViewCheckBoxColumn1, dataGridViewCheckBoxColumn2, ProductionYear, LocationID, CarbonCredits, LastUpdate, Select });
-            ModuleStatus.Location = new Point(7, 513);
-            ModuleStatus.Margin = new Padding(3, 4, 3, 4);
-            ModuleStatus.Name = "ModuleStatus";
-            ModuleStatus.RowTemplate.DefaultCellStyle.Font = new Font("Arial Narrow", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            ModuleStatus.RowTemplate.Height = 23;
-            ModuleStatus.RowTemplate.Resizable = DataGridViewTriState.False;
-            ModuleStatus.Size = new Size(991, 206);
-            ModuleStatus.TabIndex = 3;
-            ModuleStatus.CellContentClick += dataGridView1_CellContentClick;
+            availableModuleTable.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle2;
+            availableModuleTable.BackgroundColor = SystemColors.ButtonHighlight;
+            availableModuleTable.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            availableModuleTable.Columns.AddRange(new DataGridViewColumn[] { module_id, module_type_id, production_year, production_date, status, LocationID, last_update, last_update_by, installation_date, disassembly_date, use_period, carbon_credits, carbon_loads, Select });
+            availableModuleTable.Location = new Point(7, 336);
+            availableModuleTable.Margin = new Padding(3, 4, 3, 4);
+            availableModuleTable.Name = "availableModuleTable";
+            availableModuleTable.ReadOnly = true;
+            availableModuleTable.RowTemplate.DefaultCellStyle.Font = new Font("Arial Narrow", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            availableModuleTable.RowTemplate.Height = 23;
+            availableModuleTable.RowTemplate.Resizable = DataGridViewTriState.False;
+            availableModuleTable.Size = new Size(1400, 343);
+            availableModuleTable.TabIndex = 3;
+            availableModuleTable.CellContentClick += dataGridView1_CellContentClick;
             // 
-            // dataGridViewTextBoxColumn1
+            // module_id
             // 
-            dataGridViewTextBoxColumn1.AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells;
-            dataGridViewTextBoxColumn1.FillWeight = 20F;
-            dataGridViewTextBoxColumn1.HeaderText = "Module ID";
-            dataGridViewTextBoxColumn1.MinimumWidth = 10;
-            dataGridViewTextBoxColumn1.Name = "dataGridViewTextBoxColumn1";
-            dataGridViewTextBoxColumn1.ReadOnly = true;
-            dataGridViewTextBoxColumn1.Resizable = DataGridViewTriState.True;
-            dataGridViewTextBoxColumn1.Width = 80;
+            module_id.AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells;
+            module_id.FillWeight = 20F;
+            module_id.HeaderText = "Module ID";
+            module_id.MinimumWidth = 10;
+            module_id.Name = "module_id";
+            module_id.ReadOnly = true;
+            module_id.Resizable = DataGridViewTriState.True;
+            module_id.Width = 80;
             // 
-            // dataGridViewTextBoxColumn2
+            // module_type_id
             // 
-            dataGridViewTextBoxColumn2.DividerWidth = 1;
-            dataGridViewTextBoxColumn2.HeaderText = "Module TypeID";
-            dataGridViewTextBoxColumn2.Name = "dataGridViewTextBoxColumn2";
-            dataGridViewTextBoxColumn2.ReadOnly = true;
+            module_type_id.DividerWidth = 1;
+            module_type_id.HeaderText = "Module Type";
+            module_type_id.Name = "module_type_id";
+            module_type_id.ReadOnly = true;
             // 
-            // dataGridViewTextBoxColumn3
+            // production_year
             // 
-            dataGridViewTextBoxColumn3.DividerWidth = 1;
-            dataGridViewTextBoxColumn3.HeaderText = "Product Name";
-            dataGridViewTextBoxColumn3.Name = "dataGridViewTextBoxColumn3";
-            dataGridViewTextBoxColumn3.ReadOnly = true;
+            production_year.DividerWidth = 1;
+            production_year.HeaderText = "Production Year";
+            production_year.Name = "production_year";
+            production_year.ReadOnly = true;
             // 
-            // dataGridViewCheckBoxColumn1
+            // production_date
             // 
-            dataGridViewCheckBoxColumn1.DividerWidth = 1;
-            dataGridViewCheckBoxColumn1.HeaderText = "Status";
-            dataGridViewCheckBoxColumn1.Items.AddRange(new object[] { "Available", "In Use", "Under Repair" });
-            dataGridViewCheckBoxColumn1.Name = "dataGridViewCheckBoxColumn1";
-            dataGridViewCheckBoxColumn1.ReadOnly = true;
-            dataGridViewCheckBoxColumn1.Resizable = DataGridViewTriState.True;
-            dataGridViewCheckBoxColumn1.SortMode = DataGridViewColumnSortMode.Automatic;
-            dataGridViewCheckBoxColumn1.Width = 50;
+            production_date.HeaderText = "Production Date";
+            production_date.Name = "production_date";
+            production_date.ReadOnly = true;
             // 
-            // dataGridViewCheckBoxColumn2
+            // status
             // 
-            dataGridViewCheckBoxColumn2.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            dataGridViewCheckBoxColumn2.DividerWidth = 1;
-            dataGridViewCheckBoxColumn2.HeaderText = "Use Cycle";
-            dataGridViewCheckBoxColumn2.Name = "dataGridViewCheckBoxColumn2";
-            dataGridViewCheckBoxColumn2.ReadOnly = true;
-            dataGridViewCheckBoxColumn2.Resizable = DataGridViewTriState.True;
-            dataGridViewCheckBoxColumn2.Width = 50;
-            // 
-            // ProductionYear
-            // 
-            ProductionYear.AutoSizeMode = DataGridViewAutoSizeColumnMode.ColumnHeader;
-            ProductionYear.HeaderText = "Production Year";
-            ProductionYear.Name = "ProductionYear";
-            ProductionYear.ReadOnly = true;
-            ProductionYear.Width = 106;
+            status.DividerWidth = 1;
+            status.HeaderText = "Status";
+            status.Name = "status";
+            status.ReadOnly = true;
+            status.Resizable = DataGridViewTriState.True;
+            status.Width = 50;
             // 
             // LocationID
             // 
@@ -249,24 +240,54 @@
             LocationID.Name = "LocationID";
             LocationID.ReadOnly = true;
             // 
-            // CarbonCredits
-            // 
-            CarbonCredits.HeaderText = "Carbon Credits";
-            CarbonCredits.Name = "CarbonCredits";
-            CarbonCredits.ReadOnly = true;
-            // 
-            // LastUpdate
+            // last_update
             // 
             dataGridViewCellStyle3.Alignment = DataGridViewContentAlignment.MiddleCenter;
             dataGridViewCellStyle3.Font = new Font("Arial Narrow", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
             dataGridViewCellStyle3.Format = "d";
             dataGridViewCellStyle3.NullValue = null;
             dataGridViewCellStyle3.WrapMode = DataGridViewTriState.True;
-            LastUpdate.DefaultCellStyle = dataGridViewCellStyle3;
-            LastUpdate.HeaderText = "LastUpdate";
-            LastUpdate.Name = "LastUpdate";
-            LastUpdate.ReadOnly = true;
-            LastUpdate.Width = 120;
+            last_update.DefaultCellStyle = dataGridViewCellStyle3;
+            last_update.HeaderText = "Last Update";
+            last_update.Name = "last_update";
+            last_update.ReadOnly = true;
+            last_update.Width = 120;
+            // 
+            // last_update_by
+            // 
+            last_update_by.HeaderText = "Last Update By";
+            last_update_by.Name = "last_update_by";
+            last_update_by.ReadOnly = true;
+            // 
+            // installation_date
+            // 
+            installation_date.HeaderText = "Installation Date";
+            installation_date.Name = "installation_date";
+            installation_date.ReadOnly = true;
+            // 
+            // disassembly_date
+            // 
+            disassembly_date.HeaderText = "Disassembly Date";
+            disassembly_date.Name = "disassembly_date";
+            disassembly_date.ReadOnly = true;
+            // 
+            // use_period
+            // 
+            use_period.HeaderText = "Use Period";
+            use_period.Name = "use_period";
+            use_period.ReadOnly = true;
+            // 
+            // carbon_credits
+            // 
+            carbon_credits.HeaderText = "Carbon Credits";
+            carbon_credits.Name = "carbon_credits";
+            carbon_credits.ReadOnly = true;
+            // 
+            // carbon_loads
+            // 
+            carbon_loads.HeaderText = "Carbon Loads";
+            carbon_loads.Name = "carbon_loads";
+            carbon_loads.ReadOnly = true;
             // 
             // Select
             // 
@@ -277,6 +298,7 @@
             Select.DefaultCellStyle = dataGridViewCellStyle4;
             Select.HeaderText = "Select";
             Select.Name = "Select";
+            Select.ReadOnly = true;
             Select.Resizable = DataGridViewTriState.True;
             Select.SortMode = DataGridViewColumnSortMode.Automatic;
             // 
@@ -387,42 +409,31 @@
             Logo.TabStop = false;
             Logo.Click += Logo_Click;
             // 
-            // dataGridView1
-            // 
-            dataGridView1.AllowUserToAddRows = false;
-            dataGridView1.AllowUserToDeleteRows = false;
-            dataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridView1.Location = new Point(7, 334);
-            dataGridView1.Name = "dataGridView1";
-            dataGridView1.ReadOnly = true;
-            dataGridView1.Size = new Size(991, 172);
-            dataGridView1.TabIndex = 6;
-            // 
             // Mainform
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.ButtonFace;
-            ClientSize = new Size(1009, 751);
-            Controls.Add(dataGridView1);
+            ClientSize = new Size(1414, 692);
             Controls.Add(Logo);
             Controls.Add(groupBox1);
-            Controls.Add(ModuleStatus);
+            Controls.Add(availableModuleTable);
             Controls.Add(Modulequantity);
             Controls.Add(label4);
             Controls.Add(label3);
             Controls.Add(label2);
             Controls.Add(label1);
             Icon = (Icon)resources.GetObject("$this.Icon");
+            ImeMode = ImeMode.Off;
             Margin = new Padding(3, 4, 3, 4);
             Name = "Mainform";
-            Text = "MBS - Add-in";
+            Text = "MBS ";
+            Load += Mainform_Load;
             ((System.ComponentModel.ISupportInitialize)Modulequantity).EndInit();
-            ((System.ComponentModel.ISupportInitialize)ModuleStatus).EndInit();
+            ((System.ComponentModel.ISupportInitialize)availableModuleTable).EndInit();
             groupBox1.ResumeLayout(false);
             groupBox1.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)Logo).EndInit();
-            ((System.ComponentModel.ISupportInitialize)dataGridView1).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -433,7 +444,7 @@
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.Button button1;
         private System.Windows.Forms.DataGridView Modulequantity;
-        private System.Windows.Forms.DataGridView ModuleStatus;
+        private System.Windows.Forms.DataGridView availableModuleTable;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Label label4;
         private System.Windows.Forms.GroupBox groupBox1;
@@ -447,17 +458,20 @@
         private System.Windows.Forms.DataGridViewTextBoxColumn Selected;
         private System.Windows.Forms.DataGridViewCheckBoxColumn Assign;
         private System.Windows.Forms.DataGridViewCheckBoxColumn Check;
-        private System.Windows.Forms.DataGridViewTextBoxColumn dataGridViewTextBoxColumn1;
-        private System.Windows.Forms.DataGridViewTextBoxColumn dataGridViewTextBoxColumn2;
-        private System.Windows.Forms.DataGridViewTextBoxColumn dataGridViewTextBoxColumn3;
-        private System.Windows.Forms.DataGridViewComboBoxColumn dataGridViewCheckBoxColumn1;
-        private System.Windows.Forms.DataGridViewTextBoxColumn dataGridViewCheckBoxColumn2;
-        private System.Windows.Forms.DataGridViewTextBoxColumn ProductionYear;
-        private System.Windows.Forms.DataGridViewTextBoxColumn LocationID;
-        private System.Windows.Forms.DataGridViewTextBoxColumn CarbonCredits;
-        private System.Windows.Forms.DataGridViewTextBoxColumn LastUpdate;
-        private System.Windows.Forms.DataGridViewCheckBoxColumn Select;
-        private DataGridView dataGridView1;
+        private DataGridViewTextBoxColumn module_id;
+        private DataGridViewTextBoxColumn module_type_id;
+        private DataGridViewTextBoxColumn production_year;
+        private DataGridViewTextBoxColumn production_date;
+        private DataGridViewTextBoxColumn status;
+        private DataGridViewTextBoxColumn LocationID;
+        private DataGridViewTextBoxColumn last_update;
+        private DataGridViewTextBoxColumn last_update_by;
+        private DataGridViewTextBoxColumn installation_date;
+        private DataGridViewTextBoxColumn disassembly_date;
+        private DataGridViewTextBoxColumn use_period;
+        private DataGridViewTextBoxColumn carbon_credits;
+        private DataGridViewTextBoxColumn carbon_loads;
+        private DataGridViewCheckBoxColumn Select;
     }
 }
 

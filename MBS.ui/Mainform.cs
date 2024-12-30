@@ -17,12 +17,47 @@ namespace MBS_Add_in
         {
             InitializeComponent();
             LoadDataIntoGrid(data);
+            // Set the form's border style to FixedDialog
+            this.FormBorderStyle = FormBorderStyle.FixedDialog;
+
+            // Disable the maximize box
+            this.MaximizeBox = false;
         }
 
         private void LoadDataIntoGrid(List<AvailableModule> data)
         {
             if (data == null) return;
-            dataGridView1.DataSource = data;
+            // dataGridView1.DataSource = data;
+
+            // Clear existing rows 
+            availableModuleTable.Rows.Clear();
+
+            // Set the alignment for each column to left
+            foreach (DataGridViewColumn column in availableModuleTable.Columns)
+            {
+                column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            }
+
+            // Map data to DataGridView rows 
+            foreach (var item in data)
+            {
+                availableModuleTable.Rows.Add(
+                    item.module_id,
+                    item.module_type_id,
+                    item.production_year,
+                    item.production_date,
+                    item.status,
+                    item.location_id,
+                    item.last_update,
+                    item.last_updated_by,
+                    item.installation_date,
+                    item.disassembly_date,
+                    item.use_period,
+                    item.carbon_credits,
+                    item.carbon_loads
+                );
+            }
+
         }
 
         private void label1_Click(object sender, EventArgs e)
@@ -76,6 +111,11 @@ namespace MBS_Add_in
         }
 
         private void button1_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void Mainform_Load(object sender, EventArgs e)
         {
 
         }
