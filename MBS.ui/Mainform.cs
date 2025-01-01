@@ -17,11 +17,6 @@ namespace MBS_Add_in
         {
             InitializeComponent();
             LoadDataIntoGrid(data);
-            // Set the form's border style to FixedDialog
-            this.FormBorderStyle = FormBorderStyle.FixedDialog;
-
-            // Disable the maximize box
-            this.MaximizeBox = false;
         }
 
         private void LoadDataIntoGrid(List<AvailableModule> data)
@@ -32,31 +27,27 @@ namespace MBS_Add_in
             // Clear existing rows 
             availableModuleTable.Rows.Clear();
 
-            // Set the alignment for each column to left
-            foreach (DataGridViewColumn column in availableModuleTable.Columns)
-            {
-                column.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            }
-
             // Map data to DataGridView rows 
             foreach (var item in data)
             {
                 availableModuleTable.Rows.Add(
                     item.module_id,
                     item.module_type_id,
-                    item.production_year,
-                    item.production_date,
+                    item.production_year.ToString("yyyy-MM-dd"),
+                    item.production_date.ToString("yyyy-MM-dd"),
                     item.status,
                     item.location_id,
-                    item.last_update,
+                    item.last_update.ToString("yyyy-MM-dd HH:mm:ss"),
                     item.last_updated_by,
-                    item.installation_date,
-                    item.disassembly_date,
-                    item.use_period,
+                    item.installation_date?.ToString("yyyy-MM-dd"),
+                    item.disassembly_date?.ToString("yyyy-MM-dd"),
+                    item.use_period?.ToString("yyyy-MM-dd"),
                     item.carbon_credits,
                     item.carbon_loads
+                //false // Assuming 'Select' is a checkbox column, initialize it to false
                 );
             }
+
 
         }
 
@@ -116,6 +107,80 @@ namespace MBS_Add_in
         }
 
         private void Mainform_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private void panel1_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void tabPage1_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void tabPage3_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void availableModuleTable_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+
+        }
+
+        private void nextButton_Click(object sender, EventArgs e)
+        {
+            // Clear existing rows in the selectedModuleTable
+            selectedModuleTable.Rows.Clear();
+
+            // Add selected rows from availableModuleTable to selectedModuleTable
+            foreach (DataGridViewRow row in availableModuleTable.Rows)
+            {
+                if (Convert.ToBoolean(row.Cells["select"].Value))
+                {
+                    selectedModuleTable.Rows.Add(
+                        row.Cells["module_id"].Value,
+                        row.Cells["module_type_id"].Value,
+                        row.Cells["production_year"].Value,
+                        row.Cells["production_date"].Value,
+                        row.Cells["status"].Value,
+                        row.Cells["location_id"].Value,
+                        row.Cells["last_update"].Value,
+                        row.Cells["last_updated_by"].Value,
+                        row.Cells["installation_date"].Value,
+                        row.Cells["disassembly_date"].Value,
+                        row.Cells["use_period"].Value,
+                        row.Cells["carbon_credits"].Value,
+                        row.Cells["carbon_loads"].Value
+                        
+                    );
+                }
+            }
+
+            // Switch to the "Selected and Assigned Modules" tab
+            tabControl1.SelectedTab = tabPage2;
+        }
+
+        private void backButton_Click(object sender, EventArgs e)
+        {
+            tabControl1.SelectedTab = tabPage1;
+        }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+            // Validate assignments and save changes
+            MessageBox.Show("Modules have been successfully assigned!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void dataGridView1_CellContentClick_1(object sender, DataGridViewCellEventArgs e)
+        {
+
+        }
+
+        private void dataGridView1_CellContentClick_2(object sender, DataGridViewCellEventArgs e)
         {
 
         }

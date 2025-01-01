@@ -1,3 +1,7 @@
+using System.Collections.Generic;
+using MBS_Add_in;
+
+
 namespace MBS.ui
 {
     internal static class Program
@@ -11,7 +15,7 @@ namespace MBS.ui
             // To customize application configuration such as set high DPI settings or default font,
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
-            
         }
     }
 }
+
