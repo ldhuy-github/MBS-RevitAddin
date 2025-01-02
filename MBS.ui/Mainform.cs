@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using MBS;
+using MBS.ui;
 
 namespace MBS_Add_in
 {
@@ -17,12 +18,21 @@ namespace MBS_Add_in
         {
             InitializeComponent();
             LoadDataIntoGrid(data);
+
+            // Handle the CellValueChanged and CurrentCellDirtyStateChanged events
+            availableModuleTable.CellValueChanged += AvailableModuleTable_CellValueChanged;
+            availableModuleTable.CurrentCellDirtyStateChanged += AvailableModuleTable_CurrentCellDirtyStateChanged;
+
+            // Add sample data to moduleQuantity DataGridView
+            ModuleHelper.AddSample(moduleQuantity);
+
+            // Load selected data when the form is loaded
+            SelectedDataStore.LoadSelectedModules(availableModuleTable, moduleQuantity);
         }
 
         private void LoadDataIntoGrid(List<AvailableModule> data)
         {
             if (data == null) return;
-            // dataGridView1.DataSource = data;
 
             // Clear existing rows 
             availableModuleTable.Rows.Clear();
@@ -43,17 +53,30 @@ namespace MBS_Add_in
                     item.disassembly_date?.ToString("yyyy-MM-dd"),
                     item.use_period?.ToString("yyyy-MM-dd"),
                     item.carbon_credits,
-                    item.carbon_loads
-                //false // Assuming 'Select' is a checkbox column, initialize it to false
+                    item.carbon_loads,
+                    false // Assuming 'Select' is a checkbox column, initialize it to false
                 );
             }
 
-
+            // Restore selected modules 
+            SelectedDataStore.LoadSelectedModules(availableModuleTable, moduleQuantity);
         }
 
-        private void label1_Click(object sender, EventArgs e)
+        private void AvailableModuleTable_CurrentCellDirtyStateChanged(object sender, EventArgs e)
         {
+            if (availableModuleTable.IsCurrentCellDirty)
+            {
+                availableModuleTable.CommitEdit(DataGridViewDataErrorContexts.Commit);
+            }
+        }
 
+        private void AvailableModuleTable_CellValueChanged(object sender, DataGridViewCellEventArgs e)
+        {
+            if (e.ColumnIndex == availableModuleTable.Columns["select"].Index)
+            {
+                ModuleHelper.UpdateModuleTypeCount(availableModuleTable, moduleQuantity);
+                applyButton.Enabled = true; // Enable the Apply button on change
+            }
         }
 
         private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
@@ -61,30 +84,14 @@ namespace MBS_Add_in
 
         }
 
-        private void linkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
-        {
 
-        }
-
-        private void label2_Click(object sender, EventArgs e)
-        {
-
-        }
 
         private void groupBox1_Enter(object sender, EventArgs e)
         {
 
         }
 
-        private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
-        {
 
-        }
-
-        private void textBox1_TextChanged(object sender, EventArgs e)
-        {
-
-        }
 
         private void textBox1_TextChanged_1(object sender, EventArgs e)
         {
@@ -96,10 +103,7 @@ namespace MBS_Add_in
 
         }
 
-        private void Logo_Click(object sender, EventArgs e)
-        {
 
-        }
 
         private void button1_Click(object sender, EventArgs e)
         {
@@ -111,10 +115,7 @@ namespace MBS_Add_in
 
         }
 
-        private void panel1_Paint(object sender, PaintEventArgs e)
-        {
 
-        }
 
         private void tabPage1_Click(object sender, EventArgs e)
         {
@@ -128,7 +129,15 @@ namespace MBS_Add_in
 
         private void availableModuleTable_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
+            // Update the state of the Next button when a cell is clicked
+            UpdateNextButtonState();
+            applyButton.Enabled = true; // Enable the Apply button on change
+        }
 
+        private void UpdateNextButtonState()
+        {
+            // Enable the Next button if at least one row is selected
+            nextButton.Enabled = availableModuleTable.Rows.Cast<DataGridViewRow>().Any(row => Convert.ToBoolean(row.Cells["select"].Value));
         }
 
         private void nextButton_Click(object sender, EventArgs e)
@@ -155,7 +164,7 @@ namespace MBS_Add_in
                         row.Cells["use_period"].Value,
                         row.Cells["carbon_credits"].Value,
                         row.Cells["carbon_loads"].Value
-                        
+
                     );
                 }
             }
@@ -169,18 +178,36 @@ namespace MBS_Add_in
             tabControl1.SelectedTab = tabPage1;
         }
 
-        private void button2_Click(object sender, EventArgs e)
+        private void applyButton_Click(object sender, EventArgs e)
         {
-            // Validate assignments and save changes
-            MessageBox.Show("Modules have been successfully assigned!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            // Save selected data to the static store
+            SelectedDataStore.SaveSelectedModules(availableModuleTable);
+
+            MessageBox.Show("Selected data has been saved temporarily.", "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+            applyButton.Enabled = false; // Disable the Apply button after saving
         }
 
-        private void dataGridView1_CellContentClick_1(object sender, DataGridViewCellEventArgs e)
-        {
 
-        }
 
         private void dataGridView1_CellContentClick_2(object sender, DataGridViewCellEventArgs e)
+        {
+
+        }
+
+
+
+        private void CC_SelectedIndexChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label1_Click_2(object sender, EventArgs e)
+        {
+
+        }
+
+        private void tableLayoutPanel1_Paint(object sender, PaintEventArgs e)
         {
 
         }
