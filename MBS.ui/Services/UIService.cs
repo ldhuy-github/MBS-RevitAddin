@@ -1,6 +1,4 @@
 ﻿using Common;
-using MBS.Services;
-using MBS_Add_in;
 
 namespace MBS.ui
 {
@@ -8,6 +6,7 @@ namespace MBS.ui
     {
         public async void ShowUI()
         {
+            Mainform form = null;
             try
             {
                 // Fetch data using GetAvaliableModule 
@@ -15,12 +14,19 @@ namespace MBS.ui
                 List<AvailableModule> data = await _getAvailableModule.GetAvailableModuleAsync();
 
                 // Show Form1
-                Mainform form = new Mainform(data);
-                form.ShowDialog();
+                form = new Mainform(data);
+                
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"Error fetching data: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+                // Show Mainform without data
+                form = new Mainform(new List<AvailableModule>());
+            }
+            finally
+            {
+                form?.ShowDialog();
             }
         }
     }

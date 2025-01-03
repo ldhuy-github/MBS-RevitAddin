@@ -1,6 +1,6 @@
 ﻿using Newtonsoft.Json;
 
-namespace MBS.Services
+namespace MBS
 {
     public class GetAvailableModule
     {

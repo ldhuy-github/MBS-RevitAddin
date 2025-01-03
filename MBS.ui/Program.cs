@@ -1,7 +1,3 @@
-using System.Collections.Generic;
-using MBS_Add_in;
-
-
 namespace MBS.ui
 {
     internal static class Program

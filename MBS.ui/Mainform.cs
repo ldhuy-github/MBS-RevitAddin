@@ -10,7 +10,7 @@ using System.Windows.Forms;
 using MBS;
 using MBS.ui;
 
-namespace MBS_Add_in
+namespace MBS.ui
 {
     public partial class Mainform : Form
     {
@@ -27,7 +27,7 @@ namespace MBS_Add_in
             ModuleHelper.AddSample(moduleQuantity);
 
             // Load selected data when the form is loaded
-            SelectedDataStore.LoadSelectedModules(availableModuleTable, moduleQuantity);
+            SelectedDataStore.LoadSelectedModules(availableModuleTable, moduleQuantity, label10, label11);
         }
 
         private void LoadDataIntoGrid(List<AvailableModule> data)
@@ -59,7 +59,7 @@ namespace MBS_Add_in
             }
 
             // Restore selected modules 
-            SelectedDataStore.LoadSelectedModules(availableModuleTable, moduleQuantity);
+            SelectedDataStore.LoadSelectedModules(availableModuleTable, moduleQuantity, label10, label11);
         }
 
         private void AvailableModuleTable_CurrentCellDirtyStateChanged(object sender, EventArgs e)
@@ -75,6 +75,7 @@ namespace MBS_Add_in
             if (e.ColumnIndex == availableModuleTable.Columns["select"].Index)
             {
                 ModuleHelper.UpdateModuleTypeCount(availableModuleTable, moduleQuantity);
+                ModuleHelper.UpdateCarbonCreditsAndLoads(availableModuleTable, label10, label11);
                 applyButton.Enabled = true; // Enable the Apply button on change
             }
         }
@@ -99,13 +100,6 @@ namespace MBS_Add_in
         }
 
         private void CL_SelectedIndexChanged(object sender, EventArgs e)
-        {
-
-        }
-
-
-
-        private void button1_Click(object sender, EventArgs e)
         {
 
         }
@@ -140,8 +134,21 @@ namespace MBS_Add_in
             nextButton.Enabled = availableModuleTable.Rows.Cast<DataGridViewRow>().Any(row => Convert.ToBoolean(row.Cells["select"].Value));
         }
 
+        private bool allowTabSwitch = false; // Add a flag to allow tab switching programatically
+
+        private void TabControl1_Selecting(object sender, TabControlCancelEventArgs e)
+        {
+            if (!allowTabSwitch)
+            {
+                e.Cancel = true; // Prevent manual tab switching
+            }
+        }
+
         private void nextButton_Click(object sender, EventArgs e)
         {
+            // Allow tab switch
+            allowTabSwitch = true;
+
             // Clear existing rows in the selectedModuleTable
             selectedModuleTable.Rows.Clear();
 
@@ -171,11 +178,21 @@ namespace MBS_Add_in
 
             // Switch to the "Selected and Assigned Modules" tab
             tabControl1.SelectedTab = tabPage2;
+
+            // Prevent manual tab switch
+            allowTabSwitch = false;
         }
 
         private void backButton_Click(object sender, EventArgs e)
         {
+            // Allow tab switch
+            allowTabSwitch = true;
+
+            // Switch to the "Available Modules" tab
             tabControl1.SelectedTab = tabPage1;
+
+            // Prevent manual tab switch
+            allowTabSwitch = false;
         }
 
         private void applyButton_Click(object sender, EventArgs e)
@@ -211,5 +228,103 @@ namespace MBS_Add_in
         {
 
         }
+        #region Refresh data function and trigger event
+        private async void RefreshData()
+        {
+            List<AvailableModule> data = await ModuleHelper.RefreshData();
+            LoadDataIntoGrid(data);
+        }
+        private void refreshButton_Click(object sender, EventArgs e)
+        {
+            RefreshData();
+        }
+        #endregion
+
+        private void textBox3_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label2_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label12_Click(object sender, EventArgs e)
+        {
+
+        }
+        #region New and End Project tabs, switching tab buttons code
+        private void button2_Click(object sender, EventArgs e)
+        {
+            using (var confirmationDialog = new ConfirmationDialog())
+            {
+                // Set the location of the confirmation dialog to the center of the Mainform 
+                confirmationDialog.Location = new Point(Location.X + (Width - confirmationDialog.Width) / 2, Location.Y + (Height - confirmationDialog.Height) / 2);
+
+                if (confirmationDialog.ShowDialog() == DialogResult.OK)
+                {
+                    // Call the POST API method here
+                    // Example: PostSelectedModulesToAPI();
+                }
+            }
+        }
+        
+        /// <summary>
+        /// Disable manual tab switching
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void TabControl2_Selecting(object sender, TabControlCancelEventArgs e)
+        {
+            if (!allowTabSwitch)
+            {
+                e.Cancel = true; // Prevent manual tab switching
+            }
+        }
+
+        /// <summary>
+        /// Switch to the "End Project" tab
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void button1_Click(object sender, EventArgs e)
+        {
+            // Allow tab switch
+            allowTabSwitch = true;
+
+            // Switch to the "Available Modules" tab
+            tabControl2.SelectedTab = tabPage4;
+
+            // Prevent manual tab switch
+            allowTabSwitch = false;
+        }
+
+        /// <summary>
+        /// Switch back to the "New Project" tab
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void button4_Click(object sender, EventArgs e)
+        {
+            // Allow tab switch
+            allowTabSwitch = true;
+
+            // Switch to the "Available Modules" tab
+            tabControl2.SelectedTab = tabPage3;
+
+            // Prevent manual tab switch
+            allowTabSwitch = false;
+        }
+        #endregion
+
+        
+
+        private void textBox2_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        
     }
 }
