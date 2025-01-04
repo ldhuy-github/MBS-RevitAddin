@@ -10,7 +10,7 @@ namespace MBS.ui
             try
             {
                 // Fetch data using GetAvaliableModule 
-                GetAvailableModule _getAvailableModule = new GetAvailableModule();
+                APIMethod _getAvailableModule = new APIMethod();
                 List<AvailableModule> data = await _getAvailableModule.GetAvailableModuleAsync();
 
                 // Show Form1
