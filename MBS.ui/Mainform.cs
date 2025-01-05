@@ -85,21 +85,7 @@ namespace MBS.ui
 
         }
 
-
-
         private void groupBox1_Enter(object sender, EventArgs e)
-        {
-
-        }
-
-
-
-        private void textBox1_TextChanged_1(object sender, EventArgs e)
-        {
-
-        }
-
-        private void CL_SelectedIndexChanged(object sender, EventArgs e)
         {
 
         }
@@ -108,8 +94,6 @@ namespace MBS.ui
         {
 
         }
-
-
 
         private void tabPage1_Click(object sender, EventArgs e)
         {
@@ -212,18 +196,6 @@ namespace MBS.ui
 
         }
 
-
-
-        private void CC_SelectedIndexChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void label1_Click_2(object sender, EventArgs e)
-        {
-
-        }
-
         private void tableLayoutPanel1_Paint(object sender, PaintEventArgs e)
         {
 
@@ -240,20 +212,11 @@ namespace MBS.ui
         }
         #endregion
 
-        private void textBox3_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
         private void label2_Click(object sender, EventArgs e)
         {
 
         }
-
-        private void label12_Click(object sender, EventArgs e)
-        {
-
-        }
+                
         #region New and End Project tabs, switching tab buttons code
         private void button2_Click(object sender, EventArgs e)
         {
@@ -266,6 +229,14 @@ namespace MBS.ui
                 {
                     // Call the POST API method here
                     // Example: PostSelectedModulesToAPI();
+
+                    // Switch to tabPage2 (Selected and Assigned Modules)
+                    allowTabSwitch = true;
+                    tabControl1.SelectedTab = tabPage2;
+                    allowTabSwitch = false;
+
+                    // Disable the backButton
+                    backButton.Enabled = false;
                 }
             }
         }
