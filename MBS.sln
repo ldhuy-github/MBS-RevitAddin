@@ -7,8 +7,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MBS", "MBS\MBS.csproj", "{6
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MBS.ui", "MBS.ui\MBS.ui.csproj", "{6A397D62-9D30-4F65-98B6-3EF2CF44609F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common", "Common\Common.csproj", "{77D7B89D-C831-4AC5-89BC-7F49FC27D4E8}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -23,10 +21,6 @@ Global
 		{6A397D62-9D30-4F65-98B6-3EF2CF44609F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6A397D62-9D30-4F65-98B6-3EF2CF44609F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6A397D62-9D30-4F65-98B6-3EF2CF44609F}.Release|Any CPU.Build.0 = Release|Any CPU
-		{77D7B89D-C831-4AC5-89BC-7F49FC27D4E8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{77D7B89D-C831-4AC5-89BC-7F49FC27D4E8}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{77D7B89D-C831-4AC5-89BC-7F49FC27D4E8}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{77D7B89D-C831-4AC5-89BC-7F49FC27D4E8}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
