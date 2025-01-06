@@ -106,10 +106,12 @@
             label18 = new Label();
             label19 = new Label();
             panel3 = new Panel();
-            refreshButton = new Button();
+            progressBar1 = new ProgressBar();
+            loadButton = new Button();
             applyButton = new Button();
             backButton = new Button();
             nextButton = new Button();
+            button5 = new Button();
             ((System.ComponentModel.ISupportInitialize)moduleQuantity).BeginInit();
             groupBox1.SuspendLayout();
             projectInformationLayout.SuspendLayout();
@@ -216,6 +218,7 @@
             // 
             // groupBox1
             // 
+            groupBox1.Controls.Add(button5);
             groupBox1.Controls.Add(button2);
             groupBox1.Controls.Add(projectInformationLayout);
             groupBox1.Controls.Add(button1);
@@ -955,7 +958,8 @@
             // 
             // panel3
             // 
-            panel3.Controls.Add(refreshButton);
+            panel3.Controls.Add(progressBar1);
+            panel3.Controls.Add(loadButton);
             panel3.Controls.Add(applyButton);
             panel3.Controls.Add(backButton);
             panel3.Controls.Add(nextButton);
@@ -966,15 +970,25 @@
             panel3.Size = new Size(1400, 356);
             panel3.TabIndex = 11;
             // 
-            // refreshButton
+            // progressBar1
             // 
-            refreshButton.Location = new Point(968, 319);
-            refreshButton.Name = "refreshButton";
-            refreshButton.Size = new Size(100, 25);
-            refreshButton.TabIndex = 10;
-            refreshButton.Text = "Refresh";
-            refreshButton.UseVisualStyleBackColor = true;
-            refreshButton.Click += refreshButton_Click;
+            progressBar1.Location = new Point(10, 329);
+            progressBar1.MarqueeAnimationSpeed = 30;
+            progressBar1.Name = "progressBar1";
+            progressBar1.Size = new Size(200, 15);
+            progressBar1.Style = ProgressBarStyle.Marquee;
+            progressBar1.TabIndex = 11;
+            progressBar1.Visible = false;
+            // 
+            // loadButton
+            // 
+            loadButton.Location = new Point(918, 319);
+            loadButton.Name = "loadButton";
+            loadButton.Size = new Size(150, 25);
+            loadButton.TabIndex = 10;
+            loadButton.Text = "Load from database";
+            loadButton.UseVisualStyleBackColor = true;
+            loadButton.Click += refreshButton_Click;
             // 
             // applyButton
             // 
@@ -1007,6 +1021,16 @@
             nextButton.Text = "Next";
             nextButton.UseVisualStyleBackColor = true;
             nextButton.Click += nextButton_Click;
+            // 
+            // button5
+            // 
+            button5.Location = new Point(10, 195);
+            button5.Name = "button5";
+            button5.Size = new Size(100, 25);
+            button5.TabIndex = 7;
+            button5.Text = "Generate GUID";
+            button5.UseVisualStyleBackColor = true;
+            button5.Click += button5_Click;
             // 
             // Mainform
             // 
@@ -1072,7 +1096,7 @@
         private DataGridViewTextBoxColumn Check;
         private GroupBox groupBox2;
         private TableLayoutPanel projectInformationLayout;
-        private Button refreshButton;
+        private Button loadButton;
         private Label label2;
         private Label label1;
         private Label label3;
@@ -1124,6 +1148,8 @@
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn13;
         private DataGridViewCheckBoxColumn dataGridViewCheckBoxColumn1;
         private Button button4;
+        private ProgressBar progressBar1;
+        private Button button5;
     }
 }
 

@@ -10,33 +10,41 @@ using System.Windows.Forms;
 using MBS;
 using MBS.ui;
 using Autodesk.Revit.DB;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 
 namespace MBS.ui
 {
+
     public partial class Mainform : System.Windows.Forms.Form
     {
+        private static List<AvailableModule> _fetchedData; // Make _fetchedData static to persist across instances
         Document _doc;
-        public Mainform (Document doc)
+        public Mainform(Document doc)
         {
             InitializeComponent();
             _doc = doc;
+            LoadInitialData();
+
+            // Handle the CellValueChanged and CurrentCellDirtyStateChanged events
+            availableModuleTable.CellValueChanged += AvailableModuleTable_CellValueChanged;
+            availableModuleTable.CurrentCellDirtyStateChanged += AvailableModuleTable_CurrentCellDirtyStateChanged;
+
+            // Add sample data to moduleQuantity DataGridView
+            ModuleHelper.AddSample(moduleQuantity);
         }
-        
-        //public Mainform(List<AvailableModule> data)
-        //{
-        //    InitializeComponent();
-        //    LoadDataIntoGrid(data);
 
-        //    // Handle the CellValueChanged and CurrentCellDirtyStateChanged events
-        //    availableModuleTable.CellValueChanged += AvailableModuleTable_CellValueChanged;
-        //    availableModuleTable.CurrentCellDirtyStateChanged += AvailableModuleTable_CurrentCellDirtyStateChanged;
+        private void LoadInitialData()
+        {
+            if (_fetchedData != null)
+            {
+                LoadDataIntoGrid(_fetchedData);
 
-        //    // Add sample data to moduleQuantity DataGridView
-        //    ModuleHelper.AddSample(moduleQuantity);
-
-        //    // Load selected data when the form is loaded
-        //    SelectedDataStore.LoadSelectedModules(availableModuleTable, moduleQuantity, label10, label11);
-        //}
+            }
+            else
+            {
+                SelectedDataStore.LoadSelectedModules(availableModuleTable, moduleQuantity, label10, label11);
+            }
+        }
 
         private void LoadDataIntoGrid(List<AvailableModule> data)
         {
@@ -70,6 +78,31 @@ namespace MBS.ui
             SelectedDataStore.LoadSelectedModules(availableModuleTable, moduleQuantity, label10, label11);
         }
 
+        #region Refresh data function and trigger event
+        private async void LoadData()
+        {
+            try
+            {
+                progressBar1.Visible = true; // Show the ProgressBar
+                APIMethod apiMethod = new APIMethod();
+                _fetchedData = await apiMethod.GetAvailableModuleAsync();
+                LoadDataIntoGrid(_fetchedData);
+            }
+            catch
+            {
+                MessageBox.Show("Error fetching data", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                progressBar1.Visible = false; // Hide the ProgressBar
+            }
+        }
+        private void refreshButton_Click(object sender, EventArgs e)
+        {
+            LoadData();
+        }
+        #endregion
+
         private void AvailableModuleTable_CurrentCellDirtyStateChanged(object sender, EventArgs e)
         {
             if (availableModuleTable.IsCurrentCellDirty)
@@ -100,7 +133,10 @@ namespace MBS.ui
 
         private void Mainform_Load(object sender, EventArgs e)
         {
-
+            if (_fetchedData != null)
+            {
+                LoadDataIntoGrid(_fetchedData); // Reload data when the form is loaded
+            }
         }
 
         private void tabPage1_Click(object sender, EventArgs e)
@@ -123,7 +159,8 @@ namespace MBS.ui
         private void UpdateNextButtonState()
         {
             // Enable the Next button if at least one row is selected
-            nextButton.Enabled = availableModuleTable.Rows.Cast<DataGridViewRow>().Any(row => Convert.ToBoolean(row.Cells["select"].Value));
+            nextButton.Enabled = true;
+            //nextButton.Enabled = availableModuleTable.Rows.Cast<DataGridViewRow>().Any(row => Convert.ToBoolean(row.Cells["select"].Value));
         }
 
         private bool allowTabSwitch = false; // Add a flag to allow tab switching programatically
@@ -208,31 +245,13 @@ namespace MBS.ui
         {
 
         }
-        #region Refresh data function and trigger event
-        private async void RefreshData()
-        {
-            try
-            {
-                APIMethod apiMethod = new APIMethod();
-                List<AvailableModule> data = await apiMethod.GetAvailableModuleAsync();
-                LoadDataIntoGrid(data);
-            }
-            catch
-            {
-                MessageBox.Show("Error fetching data", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-        private void refreshButton_Click(object sender, EventArgs e)
-        {
-            RefreshData();
-        }
-        #endregion
+
 
         private void label2_Click(object sender, EventArgs e)
         {
 
         }
-                
+
         #region New and End Project tabs, switching tab buttons code
         private void button2_Click(object sender, EventArgs e)
         {
@@ -256,7 +275,7 @@ namespace MBS.ui
                 }
             }
         }
-        
+
         /// <summary>
         /// Disable manual tab switching
         /// </summary>
@@ -305,13 +324,18 @@ namespace MBS.ui
         }
         #endregion
 
-        
+
 
         private void textBox2_TextChanged(object sender, EventArgs e)
         {
 
         }
 
-        
+        #region Generate GUID function for "Project GUID" parameter
+        private void button5_Click(object sender, EventArgs e)
+        {
+
+        }
+        #endregion
     }
 }
