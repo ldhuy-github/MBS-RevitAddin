@@ -25,7 +25,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Common\Common.csproj" />
+    <ProjectReference Include="..\MBS.ui\MBS.ui.csproj" />
   </ItemGroup>
 
   <ItemGroup>

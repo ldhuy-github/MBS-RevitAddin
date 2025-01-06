@@ -1,4 +1,4 @@
-﻿namespace MBS
+﻿namespace MBS.ui
 {
     public class AvailableModule
     {
