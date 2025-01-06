@@ -4,6 +4,7 @@ using Autodesk.Revit.UI;
 //using MBS_Add_in;
 using Common;
 using System.Reflection;
+using MBS.ui;
 
 
 namespace MBS
@@ -14,7 +15,7 @@ namespace MBS
     [Transaction(TransactionMode.Manual)]
     public class OpenUICommand : IExternalCommand
     {
-        #region public methods
+        
         /// <summary>
         /// Execute when the button is clicked. 
         /// Pop up the UI from Mainform.cs
@@ -24,43 +25,59 @@ namespace MBS
             ref string message,
             ElementSet elements)
         {
-            try
+            UIApplication uiApp = commandData.Application; 
+            Document doc = uiApp.ActiveUIDocument.Document;
+
+            using(System.Windows.Forms.Form form = new Mainform(doc))
             {
-                // Dynamically load the MBS.ui assembly
-                Assembly uiAssembly = Assembly.Load("MBS.ui");
-                if (uiAssembly == null)
+                if(form.ShowDialog() == System.Windows.Forms.DialogResult.OK)
                 {
-                    message = "Failed to load MBS.ui assembly.";
-                    return Result.Failed;
-                }
-
-                // Get the UIService type
-                Type uiServiceType = uiAssembly.GetType("MBS.ui.UIService");
-                if (uiServiceType == null)
-                {
-                    message = "Failed to find UIService class in MBS.ui.";
-                    return Result.Failed;
-                }
-
-                // Ensure UIService implements IUIService
-                if (Activator.CreateInstance(uiServiceType) is IUIService uiService)
-                {
-                    // Show the UI
-                    uiService.ShowUI();
                     return Result.Succeeded;
                 }
                 else
                 {
-                    message = "UIService does not implement IUIService.";
                     return Result.Failed;
                 }
             }
-            catch (System.Exception ex)
-            {
-                message = ex.Message;                
-            }
 
-            return Result.Failed;
+            #region Dynamically load the MBS.ui assembly -> Not used
+            //try
+            //{
+            //    // Dynamically load the MBS.ui assembly
+            //    Assembly uiAssembly = Assembly.Load("MBS.ui");
+            //    if (uiAssembly == null)
+            //    {
+            //        message = "Failed to load MBS.ui assembly.";
+            //        return Result.Failed;
+            //    }
+
+            //    // Get the UIService type
+            //    Type uiServiceType = uiAssembly.GetType("MBS.ui.UIService");
+            //    if (uiServiceType == null)
+            //    {
+            //        message = "Failed to find UIService class in MBS.ui.";
+            //        return Result.Failed;
+            //    }
+
+            //    // Ensure UIService implements IUIService
+            //    if (Activator.CreateInstance(uiServiceType) is IUIService uiService)
+            //    {
+            //        // Show the UI
+            //        uiService.ShowUI();
+            //        return Result.Succeeded;
+            //    }
+            //    else
+            //    {
+            //        message = "UIService does not implement IUIService.";
+            //        return Result.Failed;
+            //    }
+            //}
+            //catch (System.Exception ex)
+            //{
+            //    message = ex.Message;                
+            //}
+
+            //return Result.Failed;
             #endregion
         }
     }

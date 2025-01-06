@@ -9,26 +9,34 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using MBS;
 using MBS.ui;
+using Autodesk.Revit.DB;
 
 namespace MBS.ui
 {
-    public partial class Mainform : Form
+    public partial class Mainform : System.Windows.Forms.Form
     {
-        public Mainform(List<AvailableModule> data)
+        Document _doc;
+        public Mainform (Document doc)
         {
             InitializeComponent();
-            LoadDataIntoGrid(data);
-
-            // Handle the CellValueChanged and CurrentCellDirtyStateChanged events
-            availableModuleTable.CellValueChanged += AvailableModuleTable_CellValueChanged;
-            availableModuleTable.CurrentCellDirtyStateChanged += AvailableModuleTable_CurrentCellDirtyStateChanged;
-
-            // Add sample data to moduleQuantity DataGridView
-            ModuleHelper.AddSample(moduleQuantity);
-
-            // Load selected data when the form is loaded
-            SelectedDataStore.LoadSelectedModules(availableModuleTable, moduleQuantity, label10, label11);
+            _doc = doc;
         }
+        
+        //public Mainform(List<AvailableModule> data)
+        //{
+        //    InitializeComponent();
+        //    LoadDataIntoGrid(data);
+
+        //    // Handle the CellValueChanged and CurrentCellDirtyStateChanged events
+        //    availableModuleTable.CellValueChanged += AvailableModuleTable_CellValueChanged;
+        //    availableModuleTable.CurrentCellDirtyStateChanged += AvailableModuleTable_CurrentCellDirtyStateChanged;
+
+        //    // Add sample data to moduleQuantity DataGridView
+        //    ModuleHelper.AddSample(moduleQuantity);
+
+        //    // Load selected data when the form is loaded
+        //    SelectedDataStore.LoadSelectedModules(availableModuleTable, moduleQuantity, label10, label11);
+        //}
 
         private void LoadDataIntoGrid(List<AvailableModule> data)
         {
@@ -203,8 +211,15 @@ namespace MBS.ui
         #region Refresh data function and trigger event
         private async void RefreshData()
         {
-            List<AvailableModule> data = await ModuleHelper.RefreshData();
-            LoadDataIntoGrid(data);
+            try
+            {
+                //List<AvailableModule> data = await APIMethod.GetAvailableModuleAsync();
+                //LoadDataIntoGrid(data);
+            }
+            catch
+            {
+                MessageBox.Show("Error fetching data", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
         private void refreshButton_Click(object sender, EventArgs e)
         {
@@ -223,7 +238,7 @@ namespace MBS.ui
             using (var confirmationDialog = new ConfirmationDialog())
             {
                 // Set the location of the confirmation dialog to the center of the Mainform 
-                confirmationDialog.Location = new Point(Location.X + (Width - confirmationDialog.Width) / 2, Location.Y + (Height - confirmationDialog.Height) / 2);
+                confirmationDialog.Location = new System.Drawing.Point(Location.X + (Width - confirmationDialog.Width) / 2, Location.Y + (Height - confirmationDialog.Height) / 2);
 
                 if (confirmationDialog.ShowDialog() == DialogResult.OK)
                 {
