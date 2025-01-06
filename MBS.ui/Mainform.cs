@@ -213,8 +213,9 @@ namespace MBS.ui
         {
             try
             {
-                //List<AvailableModule> data = await APIMethod.GetAvailableModuleAsync();
-                //LoadDataIntoGrid(data);
+                APIMethod apiMethod = new APIMethod();
+                List<AvailableModule> data = await apiMethod.GetAvailableModuleAsync();
+                LoadDataIntoGrid(data);
             }
             catch
             {
