@@ -26,7 +26,8 @@ namespace MBS
             UIApplication uiApp = commandData.Application; 
             Document doc = uiApp.ActiveUIDocument.Document;
 
-            using(System.Windows.Forms.Form form = new Mainform(doc))
+            //using(System.Windows.Forms.Form form = new Mainform(doc))
+            using (System.Windows.Forms.Form form = new Mainform(commandData))
             {
                 if(form.ShowDialog() == System.Windows.Forms.DialogResult.OK)
                 {
@@ -48,7 +49,7 @@ namespace MBS
             //        message = "Failed to load MBS.ui assembly.";
             //        return Result.Failed;
             //    }
-
+            // b5e8ca9c - 6b95 - 44a1 - aae5 - a13d41c900f6
             //    // Get the UIService type
             //    Type uiServiceType = uiAssembly.GetType("MBS.ui.UIService");
             //    if (uiServiceType == null)

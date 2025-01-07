@@ -11,6 +11,7 @@ using MBS;
 using MBS.ui;
 using Autodesk.Revit.DB;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+using Autodesk.Revit.UI;
 
 namespace MBS.ui
 {
@@ -18,11 +19,16 @@ namespace MBS.ui
     public partial class Mainform : System.Windows.Forms.Form
     {
         private static List<AvailableModule> _fetchedData; // Make _fetchedData static to persist across instances
-        Document _doc;
-        public Mainform(Document doc)
+        private Document _doc;
+        private ExternalCommandData _commandData; // Store the ExternalCommandData
+        private string _creationGuid; // Store the CreationGUID
+
+        public Mainform(ExternalCommandData commandData)
         {
             InitializeComponent();
-            _doc = doc;
+            _commandData = commandData; // Store the ExternalCommandData
+            _doc = commandData.Application.ActiveUIDocument.Document;
+            _creationGuid = _doc.CreationGUID.ToString(); // Get and store the CreationGUID
             LoadInitialData();
 
             // Handle the CellValueChanged and CurrentCellDirtyStateChanged events
@@ -31,6 +37,9 @@ namespace MBS.ui
 
             // Add sample data to moduleQuantity DataGridView
             ModuleHelper.AddSample(moduleQuantity);
+
+            // Assign the CreationGUID to label15
+            label15.Text = _creationGuid;
         }
 
         private void LoadInitialData()
@@ -332,10 +341,29 @@ namespace MBS.ui
         }
 
         #region Generate GUID function for "Project GUID" parameter
+        /// <summary>
+        /// Generate GUID for the "Project GUID" parameter
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void button5_Click(object sender, EventArgs e)
+        {
+            //// Execute the AssignCreationGuidCommand
+            //AssignCreationGuidCommand assignCommand = new AssignCreationGuidCommand();
+            //string message = string.Empty;
+            //ElementSet elements = new ElementSet();
+            //assignCommand.Execute(_commandData, ref message, elements);
+        }
+        #endregion
+
+        private void progressBar1_Click(object sender, EventArgs e)
         {
 
         }
-        #endregion
+
+        private void label3_Click(object sender, EventArgs e)
+        {
+
+        }       
     }
 }
