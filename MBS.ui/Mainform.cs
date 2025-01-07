@@ -35,8 +35,8 @@ namespace MBS.ui
             availableModuleTable.CellValueChanged += AvailableModuleTable_CellValueChanged;
             availableModuleTable.CurrentCellDirtyStateChanged += AvailableModuleTable_CurrentCellDirtyStateChanged;
 
-            // Add sample data to moduleQuantity DataGridView
-            ModuleHelper.AddSample(moduleQuantity);
+            // Populate moduleQuantity DataGridView with RevitLinkType data
+            ModuleHelper.PopulateModuleQuantity(moduleQuantity, _doc);
 
             // Assign the CreationGUID to label15
             label15.Text = _creationGuid;

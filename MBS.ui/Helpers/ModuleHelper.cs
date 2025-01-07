@@ -1,30 +1,57 @@
-﻿namespace MBS.ui
+﻿using Autodesk.Revit.DB;
+
+namespace MBS.ui
 {
     internal class ModuleHelper
     {
         /// <summary>
         /// This class contains helper methods for displaying data in the DataGridView.
-        /// 1. Adding data sample.
+        /// 1. Populate moduleQuantity DataGridView with RevitLinkType data.
         /// 2. Update module type count.
         /// 3. Refresh fetched data.
         /// 4. Update carbon credits and loads.
         /// </summary>
 
-        #region 1. Adding data sample
+        #region 1. Populate moduleQuantity DataGridView with RevitLinkType data
         /// <summary>
-        /// This helpers for testing sample in moduleQuantity DataGridView.
+        /// .
         /// </summary>
         /// <param name="dtgv"></param>
-        public static void AddSample(DataGridView dtgv)
+        public static void PopulateModuleQuantity(DataGridView dtgv, Document doc)
         {
             // Clear existing rows
             dtgv.Rows.Clear();
 
-            // Add rows with "T001" and "T002"
-            dtgv.Rows.Add("T001");
-            dtgv.Rows.Add("T002");
-            dtgv.Rows.Add("T003");
-            dtgv.Rows.Add("T004");
+            // Dictionary to store unique GetRootID and their instance counts
+            Dictionary<string, int> linkTypeCounts = new Dictionary<string, int>();
+
+            // Retrieve all RevitLinkType elements in the document
+            FilteredElementCollector collector = new FilteredElementCollector(doc);
+            ICollection<Element> linkTypes = collector.OfClass(typeof(RevitLinkType)).ToElements();
+
+            // Iterate through each RevitLinkType element
+            foreach (RevitLinkType linkType in linkTypes)
+            {
+                string rootId = linkType.GetRootId().ToString();
+
+                // Count the number of instances of this RevitLinkType
+                int instanceCount = new FilteredElementCollector(doc)
+                    .OfClass(typeof(RevitLinkInstance))
+                    .Cast<RevitLinkInstance>()
+                    .Count(instance => instance.GetTypeId() == linkType.Id);
+
+                // Add to dictionary
+                if (!linkTypeCounts.ContainsKey(rootId))
+                {
+                    linkTypeCounts[rootId] = instanceCount;
+                }
+            }
+
+            // Populate the DataGridView with the unique GetRootID and instance counts
+            foreach (var entry in linkTypeCounts)
+            {
+                dtgv.Rows.Add(entry.Key, entry.Value);
+            }
         }
         #endregion
 

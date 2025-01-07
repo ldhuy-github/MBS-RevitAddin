@@ -148,7 +148,7 @@
             // 
             moduleQuantity.AllowUserToAddRows = false;
             moduleQuantity.AllowUserToDeleteRows = false;
-            dataGridViewCellStyle1.Font = new Font("Arial Narrow", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            dataGridViewCellStyle1.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
             moduleQuantity.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
             moduleQuantity.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             moduleQuantity.BackgroundColor = SystemColors.Control;
@@ -485,7 +485,7 @@
             availableModuleTable.AllowUserToDeleteRows = false;
             availableModuleTable.AllowUserToResizeColumns = false;
             availableModuleTable.AllowUserToResizeRows = false;
-            dataGridViewCellStyle4.Font = new Font("Arial Narrow", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            dataGridViewCellStyle4.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
             availableModuleTable.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle4;
             availableModuleTable.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             availableModuleTable.BackgroundColor = SystemColors.ButtonHighlight;
