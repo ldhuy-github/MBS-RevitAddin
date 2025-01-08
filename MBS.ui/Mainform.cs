@@ -40,6 +40,9 @@ namespace MBS.ui
 
             // Assign the CreationGUID to label15
             label15.Text = _creationGuid;
+
+            // Check and update the check cells
+            ModuleHelper.CheckAndUpdateCells(moduleQuantity);
         }
 
         private void LoadInitialData()
@@ -127,6 +130,9 @@ namespace MBS.ui
                 ModuleHelper.UpdateModuleTypeCount(availableModuleTable, moduleQuantity);
                 ModuleHelper.UpdateCarbonCreditsAndLoads(availableModuleTable, label10, label11);
                 applyButton.Enabled = true; // Enable the Apply button on change
+
+                // Check and update the check cells
+                ModuleHelper.CheckAndUpdateCells(moduleQuantity);
             }
         }
 
@@ -161,8 +167,11 @@ namespace MBS.ui
         private void availableModuleTable_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
             // Update the state of the Next button when a cell is clicked
-            UpdateNextButtonState();
+            //UpdateNextButtonState();
             applyButton.Enabled = true; // Enable the Apply button on change
+
+            // Check and update the check cells
+            ModuleHelper.CheckAndUpdateCells(moduleQuantity);
         }
 
         private void UpdateNextButtonState()
@@ -340,21 +349,12 @@ namespace MBS.ui
 
         }
 
-        #region Generate GUID function for "Project GUID" parameter
-        /// <summary>
-        /// Generate GUID for the "Project GUID" parameter
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
+        
         private void button5_Click(object sender, EventArgs e)
         {
-            //// Execute the AssignCreationGuidCommand
-            //AssignCreationGuidCommand assignCommand = new AssignCreationGuidCommand();
-            //string message = string.Empty;
-            //ElementSet elements = new ElementSet();
-            //assignCommand.Execute(_commandData, ref message, elements);
+            
         }
-        #endregion
+        
 
         private void progressBar1_Click(object sender, EventArgs e)
         {

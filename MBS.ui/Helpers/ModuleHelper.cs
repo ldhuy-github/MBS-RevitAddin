@@ -10,6 +10,7 @@ namespace MBS.ui
         /// 2. Update module type count.
         /// 3. Refresh fetched data.
         /// 4. Update carbon credits and loads.
+        /// 5. Check and update the check cell based on Inmodel and selected columns.        
         /// </summary>
 
         #region 1. Populate moduleQuantity DataGridView with RevitLinkType data
@@ -25,6 +26,9 @@ namespace MBS.ui
             // Dictionary to store unique GetRootID and their instance counts
             Dictionary<string, int> linkTypeCounts = new Dictionary<string, int>();
 
+            // Define the GUID of the shared parameter "Module Type ID"
+            Guid moduleTypeIdGuid = new Guid("e3ff57f7-98ea-430f-9fda-32e9d71196e5"); // -> Set shared parameter's GUID
+
             // Retrieve all RevitLinkType elements in the document
             FilteredElementCollector collector = new FilteredElementCollector(doc);
             ICollection<Element> linkTypes = collector.OfClass(typeof(RevitLinkType)).ToElements();
@@ -32,18 +36,27 @@ namespace MBS.ui
             // Iterate through each RevitLinkType element
             foreach (RevitLinkType linkType in linkTypes)
             {
-                string rootId = linkType.GetRootId().ToString();
-
-                // Count the number of instances of this RevitLinkType
-                int instanceCount = new FilteredElementCollector(doc)
-                    .OfClass(typeof(RevitLinkInstance))
-                    .Cast<RevitLinkInstance>()
-                    .Count(instance => instance.GetTypeId() == linkType.Id);
-
-                // Add to dictionary
-                if (!linkTypeCounts.ContainsKey(rootId))
+                // Retrieve the value of the shared parameter "Module Type ID"
+                Parameter moduleTypeIdParam = linkType.get_Parameter(moduleTypeIdGuid);
+                if (moduleTypeIdParam != null && moduleTypeIdParam.StorageType == StorageType.String)
                 {
-                    linkTypeCounts[rootId] = instanceCount;
+                    string moduleTypeId = moduleTypeIdParam.AsString();
+
+                    // Only consider those with a non-null value
+                    if (!string.IsNullOrEmpty(moduleTypeId))
+                    {
+                        // Count the number of instances of this RevitLinkType
+                        int instanceCount = new FilteredElementCollector(doc)
+                            .OfClass(typeof(RevitLinkInstance))
+                            .Cast<RevitLinkInstance>()
+                            .Count(instance => instance.GetTypeId() == linkType.Id);
+
+                        // Add to dictionary
+                        if (!linkTypeCounts.ContainsKey(moduleTypeId))
+                        {
+                            linkTypeCounts[moduleTypeId] = instanceCount;
+                        }
+                    }
                 }
             }
 
@@ -141,6 +154,34 @@ namespace MBS.ui
             carbonCreditsLabel.Text = $"{totalCarbonCredits}";
             carbonLoadsLabel.Text = $"{totalCarbonLoads}";
             
+        }
+        #endregion
+
+        #region 5. Check and update the check cell based on Inmodel and selected columns
+        public static void CheckAndUpdateCells(DataGridView dtgv)
+        {
+            foreach (DataGridViewRow row in dtgv.Rows)
+            {
+                int inModelCount = Convert.ToInt32(row.Cells["Inmodel"].Value);
+                int selectedCount = Convert.ToInt32(row.Cells["selected"].Value);
+                DataGridViewCell checkCell = row.Cells["check"];
+
+                if (inModelCount > selectedCount)
+                {
+                    checkCell.Value = $"Select {inModelCount - selectedCount} more";
+                    checkCell.Style.BackColor = System.Drawing.Color.White;
+                }
+                else if (inModelCount == selectedCount)
+                {
+                    checkCell.Value = "OK";
+                    checkCell.Style.BackColor = System.Drawing.Color.LightGreen; // Comfortable green color
+                }
+                else
+                {
+                    checkCell.Value = "Error";
+                    checkCell.Style.BackColor = System.Drawing.Color.LightCoral; // Comfortable red color
+                }
+            }
         }
         #endregion
     }
