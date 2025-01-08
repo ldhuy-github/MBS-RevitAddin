@@ -42,23 +42,11 @@
             Assign = new DataGridViewTextBoxColumn();
             Check = new DataGridViewTextBoxColumn();
             groupBox1 = new GroupBox();
+            projectInfoTable = new DataGridView();
+            member = new DataGridViewTextBoxColumn();
+            value = new DataGridViewTextBoxColumn();
             button5 = new Button();
             button2 = new Button();
-            projectInformationLayout = new TableLayoutPanel();
-            label15 = new Label();
-            label13 = new Label();
-            label11 = new Label();
-            label1 = new Label();
-            label2 = new Label();
-            label8 = new Label();
-            label9 = new Label();
-            label10 = new Label();
-            label7 = new Label();
-            textBox1 = new TextBox();
-            label5 = new Label();
-            label3 = new Label();
-            label6 = new Label();
-            label4 = new Label();
             tabControl1 = new TabControl();
             tabPage1 = new TabPage();
             availableModuleTable = new DataGridView();
@@ -114,9 +102,11 @@
             applyButton = new Button();
             backButton = new Button();
             nextButton = new Button();
+            label10 = new Label();
+            label11 = new Label();
             ((System.ComponentModel.ISupportInitialize)moduleQuantity).BeginInit();
             groupBox1.SuspendLayout();
-            projectInformationLayout.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)projectInfoTable).BeginInit();
             tabControl1.SuspendLayout();
             tabPage1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)availableModuleTable).BeginInit();
@@ -168,7 +158,7 @@
             dataGridViewCellStyle3.WrapMode = DataGridViewTriState.True;
             moduleQuantity.RowHeadersDefaultCellStyle = dataGridViewCellStyle3;
             moduleQuantity.RowTemplate.Height = 23;
-            moduleQuantity.Size = new Size(632, 242);
+            moduleQuantity.Size = new Size(639, 242);
             moduleQuantity.TabIndex = 3;
             moduleQuantity.CellContentClick += dataGridView1_CellContentClick;
             // 
@@ -220,9 +210,11 @@
             // 
             // groupBox1
             // 
+            groupBox1.Controls.Add(label11);
+            groupBox1.Controls.Add(label10);
+            groupBox1.Controls.Add(projectInfoTable);
             groupBox1.Controls.Add(button5);
             groupBox1.Controls.Add(button2);
-            groupBox1.Controls.Add(projectInformationLayout);
             groupBox1.Controls.Add(button1);
             groupBox1.Dock = DockStyle.Fill;
             groupBox1.Location = new Point(10, 10);
@@ -234,6 +226,36 @@
             groupBox1.TabStop = false;
             groupBox1.Text = "Project Information";
             groupBox1.Enter += groupBox1_Enter;
+            // 
+            // projectInfoTable
+            // 
+            projectInfoTable.AllowUserToAddRows = false;
+            projectInfoTable.AllowUserToDeleteRows = false;
+            projectInfoTable.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            projectInfoTable.ColumnHeadersVisible = false;
+            projectInfoTable.Columns.AddRange(new DataGridViewColumn[] { member, value });
+            projectInfoTable.Dock = DockStyle.Top;
+            projectInfoTable.Location = new Point(10, 26);
+            projectInfoTable.Name = "projectInfoTable";
+            projectInfoTable.RowHeadersVisible = false;
+            projectInfoTable.RowTemplate.Resizable = DataGridViewTriState.False;
+            projectInfoTable.Size = new Size(654, 160);
+            projectInfoTable.TabIndex = 7;
+            projectInfoTable.CellContentClick += dataGridView1_CellContentClick_1;
+            // 
+            // member
+            // 
+            member.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            member.HeaderText = "Member";
+            member.Name = "member";
+            member.ReadOnly = true;
+            // 
+            // value
+            // 
+            value.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            value.HeaderText = "Value";
+            value.Name = "value";
+            value.ReadOnly = true;
             // 
             // button5
             // 
@@ -256,204 +278,6 @@
             button2.Text = "Confirm";
             button2.UseVisualStyleBackColor = true;
             button2.Click += button2_Click;
-            // 
-            // projectInformationLayout
-            // 
-            projectInformationLayout.CellBorderStyle = TableLayoutPanelCellBorderStyle.Single;
-            projectInformationLayout.ColumnCount = 2;
-            projectInformationLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 26.60141F));
-            projectInformationLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 73.39859F));
-            projectInformationLayout.Controls.Add(label15, 1, 1);
-            projectInformationLayout.Controls.Add(label13, 0, 1);
-            projectInformationLayout.Controls.Add(label11, 1, 5);
-            projectInformationLayout.Controls.Add(label1, 1, 0);
-            projectInformationLayout.Controls.Add(label2, 0, 0);
-            projectInformationLayout.Controls.Add(label8, 0, 6);
-            projectInformationLayout.Controls.Add(label9, 0, 5);
-            projectInformationLayout.Controls.Add(label10, 1, 6);
-            projectInformationLayout.Controls.Add(label7, 0, 4);
-            projectInformationLayout.Controls.Add(textBox1, 1, 4);
-            projectInformationLayout.Controls.Add(label5, 0, 3);
-            projectInformationLayout.Controls.Add(label3, 0, 2);
-            projectInformationLayout.Controls.Add(label6, 1, 3);
-            projectInformationLayout.Controls.Add(label4, 1, 2);
-            projectInformationLayout.Dock = DockStyle.Top;
-            projectInformationLayout.Location = new Point(10, 26);
-            projectInformationLayout.Margin = new Padding(0);
-            projectInformationLayout.Name = "projectInformationLayout";
-            projectInformationLayout.Padding = new Padding(1);
-            projectInformationLayout.RowCount = 7;
-            projectInformationLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 20F));
-            projectInformationLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 20F));
-            projectInformationLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 20F));
-            projectInformationLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 20F));
-            projectInformationLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 20F));
-            projectInformationLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 20F));
-            projectInformationLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 20F));
-            projectInformationLayout.Size = new Size(654, 150);
-            projectInformationLayout.TabIndex = 5;
-            projectInformationLayout.Paint += tableLayoutPanel1_Paint;
-            // 
-            // label15
-            // 
-            label15.AutoSize = true;
-            label15.Dock = DockStyle.Fill;
-            label15.Location = new Point(175, 23);
-            label15.Margin = new Padding(0);
-            label15.Name = "label15";
-            label15.Size = new Size(477, 20);
-            label15.TabIndex = 15;
-            label15.Text = "CreationGUID";
-            label15.TextAlign = ContentAlignment.MiddleLeft;
-            // 
-            // label13
-            // 
-            label13.AutoSize = true;
-            label13.Dock = DockStyle.Fill;
-            label13.Location = new Point(2, 23);
-            label13.Margin = new Padding(0);
-            label13.Name = "label13";
-            label13.Size = new Size(172, 20);
-            label13.TabIndex = 8;
-            label13.Text = "GUID:";
-            label13.TextAlign = ContentAlignment.MiddleLeft;
-            // 
-            // label11
-            // 
-            label11.AutoSize = true;
-            label11.Dock = DockStyle.Fill;
-            label11.Location = new Point(175, 107);
-            label11.Margin = new Padding(0);
-            label11.Name = "label11";
-            label11.Size = new Size(477, 20);
-            label11.TabIndex = 14;
-            label11.Text = "programatical cell";
-            label11.TextAlign = ContentAlignment.MiddleLeft;
-            // 
-            // label1
-            // 
-            label1.AutoSize = true;
-            label1.Dock = DockStyle.Fill;
-            label1.Location = new Point(175, 2);
-            label1.Margin = new Padding(0);
-            label1.Name = "label1";
-            label1.Size = new Size(477, 20);
-            label1.TabIndex = 2;
-            label1.Text = "project id";
-            label1.TextAlign = ContentAlignment.MiddleLeft;
-            // 
-            // label2
-            // 
-            label2.AutoSize = true;
-            label2.Dock = DockStyle.Fill;
-            label2.Location = new Point(2, 2);
-            label2.Margin = new Padding(0);
-            label2.Name = "label2";
-            label2.Size = new Size(172, 20);
-            label2.TabIndex = 1;
-            label2.Text = "Building ID:";
-            label2.TextAlign = ContentAlignment.MiddleLeft;
-            label2.Click += label2_Click;
-            // 
-            // label8
-            // 
-            label8.AutoSize = true;
-            label8.Dock = DockStyle.Fill;
-            label8.Location = new Point(2, 128);
-            label8.Margin = new Padding(0);
-            label8.Name = "label8";
-            label8.Size = new Size(172, 20);
-            label8.TabIndex = 10;
-            label8.Text = "Total Carbon Loads:";
-            label8.TextAlign = ContentAlignment.MiddleLeft;
-            // 
-            // label9
-            // 
-            label9.AutoSize = true;
-            label9.Dock = DockStyle.Fill;
-            label9.Location = new Point(2, 107);
-            label9.Margin = new Padding(0);
-            label9.Name = "label9";
-            label9.Size = new Size(172, 20);
-            label9.TabIndex = 11;
-            label9.Text = "Total Carbon Credits:";
-            label9.TextAlign = ContentAlignment.MiddleLeft;
-            // 
-            // label10
-            // 
-            label10.AutoSize = true;
-            label10.Dock = DockStyle.Fill;
-            label10.Location = new Point(175, 128);
-            label10.Margin = new Padding(0);
-            label10.Name = "label10";
-            label10.Size = new Size(477, 20);
-            label10.TabIndex = 13;
-            label10.Text = "programatical cell";
-            label10.TextAlign = ContentAlignment.MiddleLeft;
-            // 
-            // label7
-            // 
-            label7.AutoSize = true;
-            label7.Location = new Point(2, 86);
-            label7.Margin = new Padding(0);
-            label7.Name = "label7";
-            label7.Size = new Size(151, 15);
-            label7.TabIndex = 9;
-            label7.Text = "Start Date/Installation Date:";
-            label7.TextAlign = ContentAlignment.MiddleLeft;
-            // 
-            // textBox1
-            // 
-            textBox1.Location = new Point(175, 86);
-            textBox1.Margin = new Padding(0);
-            textBox1.Name = "textBox1";
-            textBox1.Size = new Size(477, 23);
-            textBox1.TabIndex = 12;
-            // 
-            // label5
-            // 
-            label5.AutoSize = true;
-            label5.Location = new Point(2, 65);
-            label5.Margin = new Padding(0);
-            label5.Name = "label5";
-            label5.Size = new Size(56, 15);
-            label5.TabIndex = 7;
-            label5.Text = "Location:";
-            label5.TextAlign = ContentAlignment.MiddleLeft;
-            // 
-            // label3
-            // 
-            label3.AutoSize = true;
-            label3.Location = new Point(2, 44);
-            label3.Margin = new Padding(0);
-            label3.Name = "label3";
-            label3.Size = new Size(89, 15);
-            label3.TabIndex = 3;
-            label3.Text = "Building Name:";
-            label3.TextAlign = ContentAlignment.MiddleLeft;
-            label3.Click += label3_Click;
-            // 
-            // label6
-            // 
-            label6.AutoSize = true;
-            label6.Location = new Point(175, 65);
-            label6.Margin = new Padding(0);
-            label6.Name = "label6";
-            label6.Size = new Size(73, 15);
-            label6.TabIndex = 8;
-            label6.Text = "location text";
-            label6.TextAlign = ContentAlignment.MiddleLeft;
-            // 
-            // label4
-            // 
-            label4.AutoSize = true;
-            label4.Location = new Point(175, 44);
-            label4.Margin = new Padding(0);
-            label4.Name = "label4";
-            label4.Size = new Size(120, 15);
-            label4.TabIndex = 6;
-            label4.Text = "project full name text";
-            label4.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // tabControl1
             // 
@@ -798,7 +622,7 @@
             panel1.Location = new Point(7, 13);
             panel1.Name = "panel1";
             panel1.Padding = new Padding(10);
-            panel1.Size = new Size(672, 298);
+            panel1.Size = new Size(679, 298);
             panel1.TabIndex = 9;
             // 
             // groupBox2
@@ -809,7 +633,7 @@
             groupBox2.Margin = new Padding(0);
             groupBox2.Name = "groupBox2";
             groupBox2.Padding = new Padding(10);
-            groupBox2.Size = new Size(652, 278);
+            groupBox2.Size = new Size(659, 278);
             groupBox2.TabIndex = 5;
             groupBox2.TabStop = false;
             groupBox2.Text = "Module Quantity";
@@ -998,15 +822,15 @@
             panel3.Controls.Add(backButton);
             panel3.Controls.Add(nextButton);
             panel3.Controls.Add(tabControl1);
-            panel3.Location = new Point(7, 316);
+            panel3.Location = new Point(7, 310);
             panel3.Name = "panel3";
             panel3.Padding = new Padding(10);
-            panel3.Size = new Size(1400, 356);
+            panel3.Size = new Size(1400, 350);
             panel3.TabIndex = 11;
             // 
             // progressBar1
             // 
-            progressBar1.Location = new Point(10, 339);
+            progressBar1.Location = new Point(10, 334);
             progressBar1.MarqueeAnimationSpeed = 30;
             progressBar1.Name = "progressBar1";
             progressBar1.Size = new Size(200, 10);
@@ -1056,12 +880,30 @@
             nextButton.UseVisualStyleBackColor = true;
             nextButton.Click += nextButton_Click;
             // 
+            // label10
+            // 
+            label10.AutoSize = true;
+            label10.Location = new Point(116, 189);
+            label10.Name = "label10";
+            label10.Size = new Size(42, 15);
+            label10.TabIndex = 8;
+            label10.Text = "credits";
+            // 
+            // label11
+            // 
+            label11.AutoSize = true;
+            label11.Location = new Point(116, 209);
+            label11.Name = "label11";
+            label11.Size = new Size(38, 15);
+            label11.TabIndex = 9;
+            label11.Text = "Loads";
+            // 
             // Mainform
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.ButtonFace;
-            ClientSize = new Size(1417, 685);
+            ClientSize = new Size(1417, 668);
             Controls.Add(panel2);
             Controls.Add(panel3);
             Controls.Add(panel1);
@@ -1076,8 +918,8 @@
             Load += Mainform_Load;
             ((System.ComponentModel.ISupportInitialize)moduleQuantity).EndInit();
             groupBox1.ResumeLayout(false);
-            projectInformationLayout.ResumeLayout(false);
-            projectInformationLayout.PerformLayout();
+            groupBox1.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)projectInfoTable).EndInit();
             tabControl1.ResumeLayout(false);
             tabPage1.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)availableModuleTable).EndInit();
@@ -1119,20 +961,7 @@
         private DataGridViewTextBoxColumn Assign;
         private DataGridViewTextBoxColumn Check;
         private GroupBox groupBox2;
-        private TableLayoutPanel projectInformationLayout;
         private Button loadButton;
-        private Label label2;
-        private Label label1;
-        private Label label3;
-        private Label label4;
-        private Label label5;
-        private Label label6;
-        private Label label7;
-        private Label label8;
-        private Label label9;
-        private Label label11;
-        private Label label10;
-        private TextBox textBox1;
         private Button button2;
         private TableLayoutPanel tableLayoutPanel1;
         private Label label14;
@@ -1174,8 +1003,11 @@
         private Button button4;
         private ProgressBar progressBar1;
         private Button button5;
-        private Label label15;
-        private Label label13;
+        private DataGridView projectInfoTable;
+        private DataGridViewTextBoxColumn member;
+        private DataGridViewTextBoxColumn value;
+        private Label label11;
+        private Label label10;
     }
 }
 

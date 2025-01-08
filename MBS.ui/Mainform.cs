@@ -31,15 +31,20 @@ namespace MBS.ui
             _creationGuid = _doc.CreationGUID.ToString(); // Get and store the CreationGUID
             LoadInitialData();
 
+            // Initialize project info table
+            InitializeProjectInfoTable();
+
             // Handle the CellValueChanged and CurrentCellDirtyStateChanged events
             availableModuleTable.CellValueChanged += AvailableModuleTable_CellValueChanged;
             availableModuleTable.CurrentCellDirtyStateChanged += AvailableModuleTable_CurrentCellDirtyStateChanged;
 
+            // Handle the CellBeginEdit event for projectInfoTable
+            //projectInfoTable.CellBeginEdit += ProjectInfoTable_CellBeginEdit;
+
             // Populate moduleQuantity DataGridView with RevitLinkType data
             ModuleHelper.PopulateModuleQuantity(moduleQuantity, _doc);
 
-            // Assign the CreationGUID to label15
-            label15.Text = _creationGuid;
+            
 
             // Check and update the check cells
             ModuleHelper.CheckAndUpdateCells(moduleQuantity);
@@ -173,14 +178,7 @@ namespace MBS.ui
             // Check and update the check cells
             ModuleHelper.CheckAndUpdateCells(moduleQuantity);
         }
-
-        private void UpdateNextButtonState()
-        {
-            // Enable the Next button if at least one row is selected
-            nextButton.Enabled = true;
-            //nextButton.Enabled = availableModuleTable.Rows.Cast<DataGridViewRow>().Any(row => Convert.ToBoolean(row.Cells["select"].Value));
-        }
-
+        
         private bool allowTabSwitch = false; // Add a flag to allow tab switching programatically
 
         private void TabControl1_Selecting(object sender, TabControlCancelEventArgs e)
@@ -342,19 +340,78 @@ namespace MBS.ui
         }
         #endregion
 
+        #region New Project tab
+        private void InitializeProjectInfoTable()
+        {
+            // Get the project information list
+            var projectInfoList = ProjectInformation.GetNewProjectInformationList();
 
+            // List of members that should be editable
+            var editableMembers = new List<string>
+            {                
+                "Start Date/Installation Date"
+            };
+
+            // Clear existing rows
+            projectInfoTable.Rows.Clear();
+
+            // Add project information to the table
+            foreach (var info in projectInfoList)
+            {
+                int rowIndex = projectInfoTable.Rows.Add(info.Member, info.Value);
+                if (editableMembers.Contains(info.Member))
+                {
+                    projectInfoTable.Rows[rowIndex].Cells["Value"].ReadOnly = false;
+                }
+                else
+                {
+                    projectInfoTable.Rows[rowIndex].Cells["Value"].ReadOnly = true;
+                }
+
+                // Set _creationGuid to the "Building GUID" row
+                if (info.Member == "Building GUID")
+                {
+                    projectInfoTable.Rows[rowIndex].Cells["Value"].Value = _creationGuid;
+                }
+            }
+        }
+
+        //private void ProjectInfoTable_CellBeginEdit(object sender, DataGridViewCellCancelEventArgs e)
+        //{
+        //    // Check if the column is the Value column
+        //    if (projectInfoTable.Columns[e.ColumnIndex].Name == "Value")
+        //    {
+        //        // Get the Member value of the current row
+        //        var memberValue = projectInfoTable.Rows[e.RowIndex].Cells["Member"].Value.ToString();
+
+        //        // List of members that should be uneditable
+        //        var uneditableMembers = new List<string>
+        //{
+        //    "Building GUID",
+        //    "Total Carbon Credits",
+        //    "Total Carbon Loads"
+        //};
+
+        //        // Cancel the edit if the Member value is in the uneditable list
+        //        if (uneditableMembers.Contains(memberValue))
+        //        {
+        //            e.Cancel = true;
+        //        }
+        //    }
+        //}
+        #endregion
 
         private void textBox2_TextChanged(object sender, EventArgs e)
         {
 
         }
 
-        
+
         private void button5_Click(object sender, EventArgs e)
         {
-            
+
         }
-        
+
 
         private void progressBar1_Click(object sender, EventArgs e)
         {
@@ -364,6 +421,11 @@ namespace MBS.ui
         private void label3_Click(object sender, EventArgs e)
         {
 
-        }       
+        }
+
+        private void dataGridView1_CellContentClick_1(object sender, DataGridViewCellEventArgs e)
+        {
+
+        }
     }
 }
