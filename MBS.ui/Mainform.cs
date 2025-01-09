@@ -12,6 +12,7 @@ using MBS.ui;
 using Autodesk.Revit.DB;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 using Autodesk.Revit.UI;
+using System.Reflection;
 
 namespace MBS.ui
 {
@@ -32,14 +33,12 @@ namespace MBS.ui
             LoadInitialData();
 
             // Initialize project info table
-            InitializeProjectInfoTable();
+            InitializeNewProjectInfoTable();
+            InitializeEndProjectInfoTable();
 
             // Handle the CellValueChanged and CurrentCellDirtyStateChanged events
             availableModuleTable.CellValueChanged += AvailableModuleTable_CellValueChanged;
             availableModuleTable.CurrentCellDirtyStateChanged += AvailableModuleTable_CurrentCellDirtyStateChanged;
-
-            // Handle the CellBeginEdit event for projectInfoTable
-            //projectInfoTable.CellBeginEdit += ProjectInfoTable_CellBeginEdit;
 
             // Populate moduleQuantity DataGridView with RevitLinkType data
             ModuleHelper.PopulateModuleQuantity(moduleQuantity, _doc);
@@ -59,7 +58,7 @@ namespace MBS.ui
             }
             else
             {
-                SelectedDataStore.LoadSelectedModules(availableModuleTable, moduleQuantity, label10, label11);
+                SelectedDataStore.LoadSelectedModules(availableModuleTable, moduleQuantity);
             }
         }
 
@@ -92,7 +91,7 @@ namespace MBS.ui
             }
 
             // Restore selected modules 
-            SelectedDataStore.LoadSelectedModules(availableModuleTable, moduleQuantity, label10, label11);
+            SelectedDataStore.LoadSelectedModules(availableModuleTable, moduleQuantity);
         }
 
         #region Refresh data function and trigger event
@@ -133,7 +132,7 @@ namespace MBS.ui
             if (e.ColumnIndex == availableModuleTable.Columns["select"].Index)
             {
                 ModuleHelper.UpdateModuleTypeCount(availableModuleTable, moduleQuantity);
-                ModuleHelper.UpdateCarbonCreditsAndLoads(availableModuleTable, label10, label11);
+                ModuleHelper.UpdateCarbonCreditsAndLoads(availableModuleTable, projectInfoTable);
                 applyButton.Enabled = true; // Enable the Apply button on change
 
                 // Check and update the check cells
@@ -172,13 +171,15 @@ namespace MBS.ui
         private void availableModuleTable_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
             // Update the state of the Next button when a cell is clicked
-            //UpdateNextButtonState();
             applyButton.Enabled = true; // Enable the Apply button on change
 
             // Check and update the check cells
             ModuleHelper.CheckAndUpdateCells(moduleQuantity);
+
+            // Update the projectInfoTable
+            ModuleHelper.UpdateCarbonCreditsAndLoads(availableModuleTable, projectInfoTable);
         }
-        
+
         private bool allowTabSwitch = false; // Add a flag to allow tab switching programatically
 
         private void TabControl1_Selecting(object sender, TabControlCancelEventArgs e)
@@ -252,21 +253,7 @@ namespace MBS.ui
 
 
 
-        private void dataGridView1_CellContentClick_2(object sender, DataGridViewCellEventArgs e)
-        {
-
-        }
-
-        private void tableLayoutPanel1_Paint(object sender, PaintEventArgs e)
-        {
-
-        }
-
-
-        private void label2_Click(object sender, EventArgs e)
-        {
-
-        }
+        
 
         #region New and End Project tabs, switching tab buttons code
         private void button2_Click(object sender, EventArgs e)
@@ -341,21 +328,23 @@ namespace MBS.ui
         #endregion
 
         #region New Project tab
-        private void InitializeProjectInfoTable()
+        private void InitializeNewProjectInfoTable()
         {
             // Get the project information list
             var projectInfoList = ProjectInformation.GetNewProjectInformationList();
+            
 
             // List of members that should be editable
             var editableMembers = new List<string>
             {                
-                "Start Date/Installation Date"
+                "Start Date/Installation Date",
+                //"End Date/Disassembly Date"
             };
 
             // Clear existing rows
             projectInfoTable.Rows.Clear();
 
-            // Add project information to the table
+            // Add project information to the New Project table
             foreach (var info in projectInfoList)
             {
                 int rowIndex = projectInfoTable.Rows.Add(info.Member, info.Value);
@@ -374,32 +363,63 @@ namespace MBS.ui
                     projectInfoTable.Rows[rowIndex].Cells["Value"].Value = _creationGuid;
                 }
             }
+
+            
+        }
+        #endregion
+
+        #region End Project tab
+        private void InitializeEndProjectInfoTable()
+        {
+            try
+            {
+                var endProjectInfoList = ProjectInformation.GetEndProjectInformationList();
+
+                // List of members that should be editable
+                var editableMembers = new List<string>
+                {
+                    "End Date/Disassembly Date"
+                };
+
+                // Clear existing rows
+                endProjectInfoTable.Rows.Clear();
+
+                // Add project information to the End Project table
+                foreach (var info in endProjectInfoList)
+                {
+                    int rowIndex = endProjectInfoTable.Rows.Add(info.Member, info.Value);
+                    if (editableMembers.Contains(info.Member))
+                    {
+                        endProjectInfoTable.Rows[rowIndex].Cells["Column2"].ReadOnly = false;
+                    }
+                    else
+                    {
+                        endProjectInfoTable.Rows[rowIndex].Cells["Column2"].ReadOnly = true;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error initializing End Project Info Table: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+        #endregion
+
+        private void dataGridView1_CellContentClick_2(object sender, DataGridViewCellEventArgs e)
+        {
+
         }
 
-        //private void ProjectInfoTable_CellBeginEdit(object sender, DataGridViewCellCancelEventArgs e)
-        //{
-        //    // Check if the column is the Value column
-        //    if (projectInfoTable.Columns[e.ColumnIndex].Name == "Value")
-        //    {
-        //        // Get the Member value of the current row
-        //        var memberValue = projectInfoTable.Rows[e.RowIndex].Cells["Member"].Value.ToString();
+        private void tableLayoutPanel1_Paint(object sender, PaintEventArgs e)
+        {
 
-        //        // List of members that should be uneditable
-        //        var uneditableMembers = new List<string>
-        //{
-        //    "Building GUID",
-        //    "Total Carbon Credits",
-        //    "Total Carbon Loads"
-        //};
+        }
 
-        //        // Cancel the edit if the Member value is in the uneditable list
-        //        if (uneditableMembers.Contains(memberValue))
-        //        {
-        //            e.Cancel = true;
-        //        }
-        //    }
-        //}
-        #endregion
+
+        private void label2_Click(object sender, EventArgs e)
+        {
+
+        }
 
         private void textBox2_TextChanged(object sender, EventArgs e)
         {

@@ -128,32 +128,32 @@ namespace MBS.ui
         #endregion
 
         #region 4. Update carbon credits and loads 
-        public static void UpdateCarbonCreditsAndLoads(DataGridView selecting, Label carbonCreditsLabel, Label carbonLoadsLabel)
+        public static void UpdateCarbonCreditsAndLoads(DataGridView availableModuleTable, DataGridView projectInfoTable)
         {
             double totalCarbonCredits = 0;
             double totalCarbonLoads = 0;
 
-            // Calculate total carbon credits and loads from selected modules 
-            foreach (DataGridViewRow row in selecting.Rows)
+            foreach (DataGridViewRow row in availableModuleTable.Rows)
             {
                 if (Convert.ToBoolean(row.Cells["select"].Value))
                 {
-                    if (row.Cells["carbon_credits"].Value != null)
-                    {
-                        totalCarbonCredits += Convert.ToDouble(row.Cells["carbon_credits"].Value);
-                    }
-                    if (row.Cells["carbon_loads"].Value != null)
-                    {
-                        totalCarbonLoads += Convert.ToDouble(row.Cells["carbon_loads"].Value);
-                    }
+                    totalCarbonCredits += Convert.ToDouble(row.Cells["carbon_credits"].Value);
+                    totalCarbonLoads += Convert.ToDouble(row.Cells["carbon_loads"].Value);
                 }
             }
 
-            // Update the labels
-            // Update the labels
-            carbonCreditsLabel.Text = $"{totalCarbonCredits}";
-            carbonLoadsLabel.Text = $"{totalCarbonLoads}";
-            
+            // Update the "Total Carbon Credits" row
+            foreach (DataGridViewRow row in projectInfoTable.Rows)
+            {
+                if (row.Cells["Member"].Value.ToString() == "Total Carbon Credits")
+                {
+                    row.Cells["Value"].Value = totalCarbonCredits.ToString();
+                }
+                else if (row.Cells["Member"].Value.ToString() == "Total Carbon Loads")
+                {
+                    row.Cells["Value"].Value = totalCarbonLoads.ToString();
+                }
+            }
         }
         #endregion
 

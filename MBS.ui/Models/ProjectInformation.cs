@@ -32,6 +32,9 @@ namespace MBS.ui
             return new List<ProjectInformation>
             {
                 new ProjectInformation { Member = "End Date/Disassembly Date", Value = string.Empty },
+                new ProjectInformation { Member = "Storage ID", Value = string.Empty },
+                new ProjectInformation { Member = "Storage Location", Value = string.Empty },
+                new ProjectInformation { Member = "Impacts beyond current system boudnary", Value = string.Empty },
             };
         }
     }
