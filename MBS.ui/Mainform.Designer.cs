@@ -259,7 +259,7 @@
             button5.Name = "button5";
             button5.Size = new Size(100, 25);
             button5.TabIndex = 7;
-            button5.Text = "Generate GUID";
+            button5.Text = "Pull Status";
             button5.UseVisualStyleBackColor = true;
             button5.Click += button5_Click;
             // 
@@ -744,6 +744,7 @@
             button3.TabIndex = 8;
             button3.Text = "Confirm";
             button3.UseVisualStyleBackColor = true;
+            button3.Click += button3_Click;
             // 
             // panel3
             // 

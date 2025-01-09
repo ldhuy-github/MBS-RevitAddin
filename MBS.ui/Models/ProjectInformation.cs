@@ -18,7 +18,7 @@ namespace MBS.ui
                 new ProjectInformation { Member = "Building ID", Value = string.Empty },
                 new ProjectInformation { Member = "Building GUID", Value = string.Empty },
                 new ProjectInformation { Member = "Building Name", Value = string.Empty },
-                new ProjectInformation { Member = "Building Status", Value = string.Empty },
+                new ProjectInformation { Member = "Building Status", Value = "This will get from DB API triggered by Pull Status button" },
                 new ProjectInformation { Member = "Location", Value = string.Empty },
                 new ProjectInformation { Member = "Start Date/Installation Date", Value = string.Empty },
                 new ProjectInformation { Member = "Total Carbon Credits", Value = string.Empty },

@@ -13,6 +13,7 @@ using Autodesk.Revit.DB;
 using static System.Windows.Forms.VisualStyles.VisualStyleElement;
 using Autodesk.Revit.UI;
 using System.Reflection;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace MBS.ui
 {
@@ -43,7 +44,7 @@ namespace MBS.ui
             // Populate moduleQuantity DataGridView with RevitLinkType data
             ModuleHelper.PopulateModuleQuantity(moduleQuantity, _doc);
 
-            
+
 
             // Check and update the check cells
             ModuleHelper.CheckAndUpdateCells(moduleQuantity);
@@ -253,29 +254,52 @@ namespace MBS.ui
 
 
 
-        
+
 
         #region New and End Project tabs, switching tab buttons code
-        private void button2_Click(object sender, EventArgs e)
+        private void button2_Click(object sender, EventArgs e) /// Confirm button event handler
         {
-            using (var confirmationDialog = new ConfirmationDialog())
+            // Check if the "Value" cell of the "Start Date/Installation Date" row is null or empty            
+            foreach (DataGridViewRow row in projectInfoTable.Rows)
             {
-                // Set the location of the confirmation dialog to the center of the Mainform 
-                confirmationDialog.Location = new System.Drawing.Point(Location.X + (Width - confirmationDialog.Width) / 2, Location.Y + (Height - confirmationDialog.Height) / 2);
-
-                if (confirmationDialog.ShowDialog() == DialogResult.OK)
+                if (row.Cells["Member"].Value.ToString() == "Start Date/Installation Date")
                 {
-                    // Call the POST API method here
-                    // Example: PostSelectedModulesToAPI();
+                    string startDateValue = row.Cells["Value"].Value?.ToString();
 
-                    // Switch to tabPage2 (Selected and Assigned Modules)
-                    allowTabSwitch = true;
-                    tabControl1.SelectedTab = tabPage2;
-                    allowTabSwitch = false;
+                    if (string.IsNullOrEmpty(startDateValue))
+                    {
+                        MessageBox.Show("Please input the Start Date/Installation Date.", "Input Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
 
-                    // Disable the backButton
-                    backButton.Enabled = false;
+                    // Validate the input format
+                    if (!DateTime.TryParseExact(startDateValue, "yyyy/MM/dd", null, System.Globalization.DateTimeStyles.None, out _))
+                    {
+                        MessageBox.Show("Please input the Start Date/Installation Date in the format yyyy/MM/dd.", "Invalid Format", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
                 }
+            }
+
+            // If the input is valid, proceed to show the confirmation dialog
+            var result = MessageBox.Show("Do you want to update the modules?", "Confirmation", MessageBoxButtons.OKCancel, MessageBoxIcon.Question);
+            if (result == DialogResult.OK)
+            {
+                // Call the POST API method here
+                // Example: PostSelectedModulesToAPI();
+
+                // Proceed with the expected API call
+                // Example: PostSelectedModulesToAPI();
+
+                // Additional logic if needed
+
+                // Switch to tabPage2 (Selected and Assigned Modules)
+                allowTabSwitch = true;
+                tabControl1.SelectedTab = tabPage2;
+                allowTabSwitch = false;
+
+                // Disable the backButton
+                backButton.Enabled = false;
             }
         }
 
@@ -332,11 +356,11 @@ namespace MBS.ui
         {
             // Get the project information list
             var projectInfoList = ProjectInformation.GetNewProjectInformationList();
-            
+
 
             // List of members that should be editable
             var editableMembers = new List<string>
-            {                
+            {
                 "Start Date/Installation Date",
                 //"End Date/Disassembly Date"
             };
@@ -364,7 +388,7 @@ namespace MBS.ui
                 }
             }
 
-            
+
         }
         #endregion
 
@@ -403,6 +427,44 @@ namespace MBS.ui
                 MessageBox.Show($"Error initializing End Project Info Table: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
+        private void button3_Click(object sender, EventArgs e) // Confirm button event handler
+        {
+            // Check if the "Value" cell of the "Start Date/Installation Date" row is null or empty
+            foreach (DataGridViewRow row in endProjectInfoTable.Rows)
+            {
+                if (row.Cells["Column1"].Value.ToString() == "End Date/Disassembly Date")
+                {
+                    string endDateValue = row.Cells["Column2"].Value?.ToString();
+
+                    if (string.IsNullOrEmpty(endDateValue))
+                    {
+                        MessageBox.Show("Please input the End Date/Disassembly Date.", "Input Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+
+                    // Validate the input format
+                    if (!DateTime.TryParseExact(endDateValue, "yyyy/MM/dd", null, System.Globalization.DateTimeStyles.None, out _))
+                    {
+                        MessageBox.Show("Please input the End Date/Disassembly Date in the format yyyy/MM/dd.", "Invalid Format", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                }
+            }
+
+            // If the input is valid, proceed to show the confirmation dialog
+            var result = MessageBox.Show("Do you want to update the modules?", "Confirmation", MessageBoxButtons.OKCancel, MessageBoxIcon.Question);
+            if (result == DialogResult.OK)
+            {
+                // Call the POST API method here
+                // Example: PostSelectedModulesToAPI();
+
+                // Proceed with the expected API call
+                // Example: PostSelectedModulesToAPI();
+
+                // Additional logic if needed
+            }
+        }
         #endregion
 
         private void dataGridView1_CellContentClick_2(object sender, DataGridViewCellEventArgs e)
@@ -438,14 +500,16 @@ namespace MBS.ui
 
         }
 
-        private void label3_Click(object sender, EventArgs e)
+        private void label3_Click(object sender, EventArgs e) 
         {
-
+            
         }
 
         private void dataGridView1_CellContentClick_1(object sender, DataGridViewCellEventArgs e)
         {
 
         }
+
+        
     }
 }
