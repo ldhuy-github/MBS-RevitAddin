@@ -1,19 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using MBS;
-using MBS.ui;
-using Autodesk.Revit.DB;
-using static System.Windows.Forms.VisualStyles.VisualStyleElement;
+﻿using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using System.Reflection;
-using static System.Runtime.InteropServices.JavaScript.JSType;
+using TaskDialog = Autodesk.Revit.UI.TaskDialog;
 
 namespace MBS.ui
 {
@@ -44,52 +31,18 @@ namespace MBS.ui
             // Populate moduleQuantity DataGridView with RevitLinkType data
             ModuleHelper.PopulateModuleQuantity(moduleQuantity, _doc);
 
-
-
             // Check and update the check cells
             ModuleHelper.CheckAndUpdateCells(moduleQuantity);
         }
 
         private void LoadInitialData()
         {
-            if (_fetchedData != null)
-            {
-                LoadDataIntoGrid(_fetchedData);
-
-            }
-            else
-            {
-                SelectedDataStore.LoadSelectedModules(availableModuleTable, moduleQuantity);
-            }
+            ModuleHelper.LoadInitialData(availableModuleTable, moduleQuantity, _fetchedData);
         }
 
         private void LoadDataIntoGrid(List<AvailableModule> data)
         {
-            if (data == null) return;
-
-            // Clear existing rows 
-            availableModuleTable.Rows.Clear();
-
-            // Map data to DataGridView rows 
-            foreach (var item in data)
-            {
-                availableModuleTable.Rows.Add(
-                    item.module_id,
-                    item.module_type_id,
-                    item.production_year.ToString("yyyy-MM-dd"),
-                    item.production_date.ToString("yyyy-MM-dd"),
-                    item.status,
-                    item.location_id,
-                    item.last_update.ToString("yyyy-MM-dd HH:mm:ss"),
-                    item.last_updated_by,
-                    item.installation_date?.ToString("yyyy-MM-dd"),
-                    item.disassembly_date?.ToString("yyyy-MM-dd"),
-                    item.use_period?.ToString("yyyy-MM-dd"),
-                    item.carbon_credits,
-                    item.carbon_loads,
-                    false // Assuming 'Select' is a checkbox column, initialize it to false
-                );
-            }
+            ModuleHelper.LoadDataIntoGrid(availableModuleTable, data);
 
             // Restore selected modules 
             SelectedDataStore.LoadSelectedModules(availableModuleTable, moduleQuantity);
@@ -98,21 +51,7 @@ namespace MBS.ui
         #region Refresh data function and trigger event
         private async void LoadData()
         {
-            try
-            {
-                progressBar1.Visible = true; // Show the ProgressBar
-                APIMethod apiMethod = new APIMethod();
-                _fetchedData = await apiMethod.GetAvailableModuleAsync();
-                LoadDataIntoGrid(_fetchedData);
-            }
-            catch
-            {
-                MessageBox.Show("Error fetching data", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-            finally
-            {
-                progressBar1.Visible = false; // Hide the ProgressBar
-            }
+            _fetchedData = await ModuleHelper.LoadData(availableModuleTable, moduleQuantity, progressBar1);
         }
         private void refreshButton_Click(object sender, EventArgs e)
         {
@@ -252,10 +191,6 @@ namespace MBS.ui
             applyButton.Enabled = false; // Disable the Apply button after saving
         }
 
-
-
-
-
         #region New and End Project tabs, switching tab buttons code
         private void button2_Click(object sender, EventArgs e) /// Confirm button event handler
         {
@@ -303,11 +238,6 @@ namespace MBS.ui
             }
         }
 
-        /// <summary>
-        /// Disable manual tab switching
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
         private void TabControl2_Selecting(object sender, TabControlCancelEventArgs e)
         {
             if (!allowTabSwitch)
@@ -316,11 +246,6 @@ namespace MBS.ui
             }
         }
 
-        /// <summary>
-        /// Switch to the "End Project" tab
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
         private void button1_Click(object sender, EventArgs e)
         {
             // Allow tab switch
@@ -333,11 +258,6 @@ namespace MBS.ui
             allowTabSwitch = false;
         }
 
-        /// <summary>
-        /// Switch back to the "New Project" tab
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
         private void button4_Click(object sender, EventArgs e)
         {
             // Allow tab switch
@@ -354,41 +274,86 @@ namespace MBS.ui
         #region New Project tab
         private void InitializeNewProjectInfoTable()
         {
-            // Get the project information list
-            var projectInfoList = ProjectInformation.GetNewProjectInformationList();
-
-
-            // List of members that should be editable
-            var editableMembers = new List<string>
+            try
             {
-                "Start Date/Installation Date",
-                //"End Date/Disassembly Date"
-            };
+                // Get the project information list
+                var projectInfoList = ProjectInformation.GetNewProjectInformationList();
 
-            // Clear existing rows
-            projectInfoTable.Rows.Clear();
-
-            // Add project information to the New Project table
-            foreach (var info in projectInfoList)
-            {
-                int rowIndex = projectInfoTable.Rows.Add(info.Member, info.Value);
-                if (editableMembers.Contains(info.Member))
+                // Retrieve the "Project Name" parameter from the Revit document
+                string projectName = string.Empty;
+                Parameter projectNameParam = _doc.ProjectInformation.LookupParameter("Project Name");
+                if (projectNameParam != null)
                 {
-                    projectInfoTable.Rows[rowIndex].Cells["Value"].ReadOnly = false;
-                }
-                else
-                {
-                    projectInfoTable.Rows[rowIndex].Cells["Value"].ReadOnly = true;
+                    projectName = projectNameParam.AsString();
                 }
 
-                // Set _creationGuid to the "Building GUID" row
-                if (info.Member == "Building GUID")
+                string test = string.Empty;
+                Parameter testParam = _doc.ProjectInformation.LookupParameter("Project GUID");
+                if (testParam != null)
                 {
-                    projectInfoTable.Rows[rowIndex].Cells["Value"].Value = _creationGuid;
+                    test = testParam.AsString();
+                }
+
+                // List of members that should be editable
+                var editableMembers = new List<string>
+                {
+                    "Start Date/Installation Date",
+                    //"End Date/Disassembly Date"
+                };
+
+                // Clear existing rows
+                projectInfoTable.Rows.Clear();
+
+                // Add project information to the New Project table
+                foreach (var info in projectInfoList)
+                {
+                    int rowIndex = projectInfoTable.Rows.Add(info.Member, info.Value);
+                    if (editableMembers.Contains(info.Member))
+                    {
+                        projectInfoTable.Rows[rowIndex].Cells["Value"].ReadOnly = false;
+                    }
+                    else
+                    {
+                        projectInfoTable.Rows[rowIndex].Cells["Value"].ReadOnly = true;
+                    }
+
+                    // Set _creationGuid to the "Building ID" row
+                    if (info.Member == "Building ID")
+                    {
+                        projectInfoTable.Rows[rowIndex].Cells["Value"].Value = test;
+                    }
+
+                    // Set _creationGuid to the "Building GUID" row
+                    if (info.Member == "Building GUID")
+                    {
+                        projectInfoTable.Rows[rowIndex].Cells["Value"].Value = _creationGuid;
+                    }
+
+                    // Set projectName to the "Building Name" row
+                    if (info.Member == "Building Name")
+                    {
+                        projectInfoTable.Rows[rowIndex].Cells["Value"].Value = projectName;
+                    }
+
+                    //// Set projectName to the "Building Status" row
+                    //if (info.Member == "Building Name")
+                    //{
+                    //    projectInfoTable.Rows[rowIndex].Cells["Value"].Value = statusAPI;
+                    //    // This will use API method
+
+                    //}
+
+                    // Set projectName to the "Location" row
+                    //if (info.Member == "Location")
+                    //{
+                    //    projectInfoTable.Rows[rowIndex].Cells["Value"].Value = "This will get from DB API triggered by Pull Status button";
+                    //}
                 }
             }
-
-
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error initializing New Project Info Table: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
         #endregion
 
@@ -491,6 +456,28 @@ namespace MBS.ui
 
         private void button5_Click(object sender, EventArgs e)
         {
+            try
+            {
+                using (Transaction trans = new Transaction(_doc, "Set Project Name"))
+                {
+                    trans.Start();
+
+                    ProjectInfo projectInfo = _doc.ProjectInformation;
+                    Parameter param = projectInfo.get_Parameter(BuiltInParameter.PROJECT_NAME);
+
+                    if (param != null && param.StorageType == StorageType.String)
+                    {
+                        param.Set("New Project Name"); // Replace with your desired name
+                    }
+
+                    trans.Commit();
+                    TaskDialog.Show("Success", "Project name updated successfully!");
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"An error occurred: {ex.Message}", "Error");
+            }
 
         }
 
@@ -500,16 +487,14 @@ namespace MBS.ui
 
         }
 
-        private void label3_Click(object sender, EventArgs e) 
+        private void label3_Click(object sender, EventArgs e)
         {
-            
+
         }
 
         private void dataGridView1_CellContentClick_1(object sender, DataGridViewCellEventArgs e)
         {
 
         }
-
-        
     }
 }

@@ -184,5 +184,69 @@ namespace MBS.ui
             }
         }
         #endregion
+
+        #region 6. Load fetched data from API
+        public static void LoadInitialData(DataGridView availableModuleTable, DataGridView moduleQuantity, List<AvailableModule> fetchedData)
+        {
+            if (fetchedData != null)
+            {
+                LoadDataIntoGrid(availableModuleTable, fetchedData);
+            }
+            else
+            {
+                SelectedDataStore.LoadSelectedModules(availableModuleTable, moduleQuantity);
+            }
+        }
+
+        public static void LoadDataIntoGrid(DataGridView availableModuleTable, List<AvailableModule> data)
+        {
+            if (data == null) return;
+
+            //Clear existing rows
+            availableModuleTable.Rows.Clear();
+
+            // Map data to availableModuleTable DataGridView
+            foreach (var item in data)
+            {
+                availableModuleTable.Rows.Add(
+                    item.module_id,
+                    item.module_type_id,
+                    item.production_year.ToString("yyyy-MM-dd"),
+                    item.production_date.ToString("yyyy-MM-dd"),
+                    item.status,
+                    item.location_id,
+                    item.last_update.ToString("yyyy-MM-dd HH:mm:ss"),
+                    item.last_updated_by,
+                    item.installation_date?.ToString("yyyy-MM-dd"),
+                    item.disassembly_date?.ToString("yyyy-MM-dd"),
+                    item.use_period?.ToString("yyyy-MM-dd"),
+                    item.carbon_credits,
+                    item.carbon_loads,
+                    false // Assuming 'Select' is a checkbox column, initialize it to false
+                );
+            }
+        }
+
+        public static async Task<List<AvailableModule>> LoadData(DataGridView availableModuleTable, DataGridView moduleQuantity, ProgressBar progressBar)
+        {
+            try
+            {
+                progressBar.Visible = true; // Show the ProgressBar
+                APIMethod apiMethod = new APIMethod();
+                List<AvailableModule> fetchedData = await apiMethod.GetAvailableModuleAsync();
+                LoadDataIntoGrid(availableModuleTable, fetchedData);
+                return fetchedData;
+            }
+            catch
+            {
+                MessageBox.Show("Error fetching data", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return null;
+            }
+            finally
+            {
+                progressBar.Visible = false; // Hide the ProgressBar
+            }
+        }
+        #endregion
     }
 }
