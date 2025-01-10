@@ -779,7 +779,7 @@
             loadButton.TabIndex = 10;
             loadButton.Text = "Load from Database";
             loadButton.UseVisualStyleBackColor = true;
-            loadButton.Click += refreshButton_Click;
+            loadButton.Click += loadButton_Click;
             // 
             // applyButton
             // 
