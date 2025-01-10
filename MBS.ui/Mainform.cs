@@ -21,8 +21,8 @@ namespace MBS.ui
             LoadInitialData();
 
             // Initialize project info table
-            InitializeNewProjectInfoTable();
-            InitializeEndProjectInfoTable();
+            InitializeProjectInfoPanel();
+            //InitializeEndProjectInfoTable();
 
             // Handle the CellValueChanged and CurrentCellDirtyStateChanged events
             availableModuleTable.CellValueChanged += AvailableModuleTable_CellValueChanged;
@@ -135,32 +135,8 @@ namespace MBS.ui
             // Allow tab switch
             allowTabSwitch = true;
 
-            // Clear existing rows in the selectedModuleTable
-            selectedModuleTable.Rows.Clear();
-
-            // Add selected rows from availableModuleTable to selectedModuleTable
-            foreach (DataGridViewRow row in availableModuleTable.Rows)
-            {
-                if (Convert.ToBoolean(row.Cells["select"].Value))
-                {
-                    selectedModuleTable.Rows.Add(
-                        row.Cells["module_id"].Value,
-                        row.Cells["module_type_id"].Value,
-                        row.Cells["production_year"].Value,
-                        row.Cells["production_date"].Value,
-                        row.Cells["status"].Value,
-                        row.Cells["location_id"].Value,
-                        row.Cells["last_update"].Value,
-                        row.Cells["last_updated_by"].Value,
-                        row.Cells["installation_date"].Value,
-                        row.Cells["disassembly_date"].Value,
-                        row.Cells["use_period"].Value,
-                        row.Cells["carbon_credits"].Value,
-                        row.Cells["carbon_loads"].Value
-
-                    );
-                }
-            }
+            // Display selected items in the selectedModuleTable
+            ModuleHelper.DisplaySelectedItems(availableModuleTable, selectedModuleTable);
 
             // Switch to the "Selected and Assigned Modules" tab
             tabControl1.SelectedTab = tabPage2;
@@ -192,41 +168,16 @@ namespace MBS.ui
         }
 
         #region New and End Project tabs, switching tab buttons code
-        private void button2_Click(object sender, EventArgs e) /// Confirm button event handler
+        private void button2_Click(object sender, EventArgs e) /// Confirm button for New Project
         {
-            // Check if the "Value" cell of the "Start Date/Installation Date" row is null or empty            
-            foreach (DataGridViewRow row in projectInfoTable.Rows)
-            {
-                if (row.Cells["Member"].Value.ToString() == "Start Date/Installation Date")
-                {
-                    string startDateValue = row.Cells["Value"].Value?.ToString();
-
-                    if (string.IsNullOrEmpty(startDateValue))
-                    {
-                        MessageBox.Show("Please input the Start Date/Installation Date.", "Input Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        return;
-                    }
-
-                    // Validate the input format
-                    if (!DateTime.TryParseExact(startDateValue, "yyyy/MM/dd", null, System.Globalization.DateTimeStyles.None, out _))
-                    {
-                        MessageBox.Show("Please input the Start Date/Installation Date in the format yyyy/MM/dd.", "Invalid Format", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        return;
-                    }
-                }
-            }
-
+            if (!NewEndProjectPanelHelper.ValidateStartDate(projectInfoTable)) {return;}
+            
             // If the input is valid, proceed to show the confirmation dialog
             var result = MessageBox.Show("Do you want to update the modules?", "Confirmation", MessageBoxButtons.OKCancel, MessageBoxIcon.Question);
             if (result == DialogResult.OK)
             {
                 // Call the POST API method here
                 // Example: PostSelectedModulesToAPI();
-
-                // Proceed with the expected API call
-                // Example: PostSelectedModulesToAPI();
-
-                // Additional logic if needed
 
                 // Switch to tabPage2 (Selected and Assigned Modules)
                 allowTabSwitch = true;
@@ -271,151 +222,17 @@ namespace MBS.ui
         }
         #endregion
 
-        #region New Project tab
-        private void InitializeNewProjectInfoTable()
+        #region New and End Project panel
+        private void InitializeProjectInfoPanel()
         {
-            try
-            {
-                // Get the project information list
-                var projectInfoList = ProjectInformation.GetNewProjectInformationList();
-
-                // Retrieve the "Project Name" parameter from the Revit document
-                string projectName = string.Empty;
-                Parameter projectNameParam = _doc.ProjectInformation.LookupParameter("Project Name");
-                if (projectNameParam != null)
-                {
-                    projectName = projectNameParam.AsString();
-                }
-
-                string test = string.Empty;
-                Parameter testParam = _doc.ProjectInformation.LookupParameter("Project GUID");
-                if (testParam != null)
-                {
-                    test = testParam.AsString();
-                }
-
-                // List of members that should be editable
-                var editableMembers = new List<string>
-                {
-                    "Start Date/Installation Date",
-                    //"End Date/Disassembly Date"
-                };
-
-                // Clear existing rows
-                projectInfoTable.Rows.Clear();
-
-                // Add project information to the New Project table
-                foreach (var info in projectInfoList)
-                {
-                    int rowIndex = projectInfoTable.Rows.Add(info.Member, info.Value);
-                    if (editableMembers.Contains(info.Member))
-                    {
-                        projectInfoTable.Rows[rowIndex].Cells["Value"].ReadOnly = false;
-                    }
-                    else
-                    {
-                        projectInfoTable.Rows[rowIndex].Cells["Value"].ReadOnly = true;
-                    }
-
-                    // Set _creationGuid to the "Building ID" row
-                    if (info.Member == "Building ID")
-                    {
-                        projectInfoTable.Rows[rowIndex].Cells["Value"].Value = test;
-                    }
-
-                    // Set _creationGuid to the "Building GUID" row
-                    if (info.Member == "Building GUID")
-                    {
-                        projectInfoTable.Rows[rowIndex].Cells["Value"].Value = _creationGuid;
-                    }
-
-                    // Set projectName to the "Building Name" row
-                    if (info.Member == "Building Name")
-                    {
-                        projectInfoTable.Rows[rowIndex].Cells["Value"].Value = projectName;
-                    }
-
-                    //// Set projectName to the "Building Status" row
-                    //if (info.Member == "Building Name")
-                    //{
-                    //    projectInfoTable.Rows[rowIndex].Cells["Value"].Value = statusAPI;
-                    //    // This will use API method
-
-                    //}
-
-                    // Set projectName to the "Location" row
-                    //if (info.Member == "Location")
-                    //{
-                    //    projectInfoTable.Rows[rowIndex].Cells["Value"].Value = "This will get from DB API triggered by Pull Status button";
-                    //}
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error initializing New Project Info Table: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
+            NewEndProjectPanelHelper.InitializeNewProjectInfoTable(projectInfoTable, _doc, _creationGuid);
+            NewEndProjectPanelHelper.InitializeEndProjectInfoTable(endProjectInfoTable, _doc);
+        
         }
-        #endregion
-
-        #region End Project tab
-        private void InitializeEndProjectInfoTable()
-        {
-            try
-            {
-                var endProjectInfoList = ProjectInformation.GetEndProjectInformationList();
-
-                // List of members that should be editable
-                var editableMembers = new List<string>
-                {
-                    "End Date/Disassembly Date"
-                };
-
-                // Clear existing rows
-                endProjectInfoTable.Rows.Clear();
-
-                // Add project information to the End Project table
-                foreach (var info in endProjectInfoList)
-                {
-                    int rowIndex = endProjectInfoTable.Rows.Add(info.Member, info.Value);
-                    if (editableMembers.Contains(info.Member))
-                    {
-                        endProjectInfoTable.Rows[rowIndex].Cells["Column2"].ReadOnly = false;
-                    }
-                    else
-                    {
-                        endProjectInfoTable.Rows[rowIndex].Cells["Column2"].ReadOnly = true;
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error initializing End Project Info Table: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
+        
         private void button3_Click(object sender, EventArgs e) // Confirm button event handler
         {
-            // Check if the "Value" cell of the "Start Date/Installation Date" row is null or empty
-            foreach (DataGridViewRow row in endProjectInfoTable.Rows)
-            {
-                if (row.Cells["Column1"].Value.ToString() == "End Date/Disassembly Date")
-                {
-                    string endDateValue = row.Cells["Column2"].Value?.ToString();
-
-                    if (string.IsNullOrEmpty(endDateValue))
-                    {
-                        MessageBox.Show("Please input the End Date/Disassembly Date.", "Input Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        return;
-                    }
-
-                    // Validate the input format
-                    if (!DateTime.TryParseExact(endDateValue, "yyyy/MM/dd", null, System.Globalization.DateTimeStyles.None, out _))
-                    {
-                        MessageBox.Show("Please input the End Date/Disassembly Date in the format yyyy/MM/dd.", "Invalid Format", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        return;
-                    }
-                }
-            }
+            if (!NewEndProjectPanelHelper.ValidateEndDate(endProjectInfoTable)){return;}
 
             // If the input is valid, proceed to show the confirmation dialog
             var result = MessageBox.Show("Do you want to update the modules?", "Confirmation", MessageBoxButtons.OKCancel, MessageBoxIcon.Question);
@@ -423,11 +240,6 @@ namespace MBS.ui
             {
                 // Call the POST API method here
                 // Example: PostSelectedModulesToAPI();
-
-                // Proceed with the expected API call
-                // Example: PostSelectedModulesToAPI();
-
-                // Additional logic if needed
             }
         }
         #endregion

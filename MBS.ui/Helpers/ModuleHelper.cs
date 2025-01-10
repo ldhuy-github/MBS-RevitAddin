@@ -249,5 +249,36 @@ namespace MBS.ui
             }
         }
         #endregion
+
+        #region 7. selectedModuleTable for displaying those modules that are selected
+        public static void DisplaySelectedItems(DataGridView availableModuleTable, DataGridView selectedModuleTable)
+        {
+            // Clear existing rows in the selectedModuleTable
+            selectedModuleTable.Rows.Clear();
+
+            // Add selected rows from availableModuleTable to selectedModuleTable
+            foreach (DataGridViewRow row in availableModuleTable.Rows)
+            {
+                if (Convert.ToBoolean(row.Cells["select"].Value))
+                {
+                    selectedModuleTable.Rows.Add(
+                        row.Cells["module_id"].Value,
+                        row.Cells["module_type_id"].Value,
+                        row.Cells["production_year"].Value,
+                        row.Cells["production_date"].Value,
+                        row.Cells["status"].Value,
+                        row.Cells["location_id"].Value,
+                        row.Cells["last_update"].Value,
+                        row.Cells["last_updated_by"].Value,
+                        row.Cells["installation_date"].Value,
+                        row.Cells["disassembly_date"].Value,
+                        row.Cells["use_period"].Value,
+                        row.Cells["carbon_credits"].Value,
+                        row.Cells["carbon_loads"].Value
+                    );
+                }
+            }
+        }
+        #endregion
     }
 }
