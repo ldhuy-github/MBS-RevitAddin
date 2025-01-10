@@ -107,25 +107,7 @@ namespace MBS.ui
         }
         #endregion
 
-        #region 3. Refresh fetched data 
-        public static async Task<List<AvailableModule>> RefreshData()
-        {
-            try
-            {
-                // Fetch data using GetAvaliableModule 
-                APIMethod _getAvailableModule = new APIMethod();
-                List<AvailableModule> data = await _getAvailableModule.GetAvailableModuleAsync();
-                return data;
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error fetching data: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return new List<AvailableModule>();
-            }
-
-
-        }
-        #endregion
+        
 
         #region 4. Update carbon credits and loads 
         public static void UpdateCarbonCreditsAndLoads(DataGridView availableModuleTable, DataGridView projectInfoTable)
@@ -157,7 +139,7 @@ namespace MBS.ui
         }
         #endregion
 
-        #region 5. Check and update the check cell based on Inmodel and selected columns
+        #region 5. Check and update the check cell based on Inmodel and selected columns -> Reset Check Column if Data is reload.
         public static void CheckAndUpdateCells(DataGridView dtgv)
         {
             foreach (DataGridViewRow row in dtgv.Rows)
@@ -181,6 +163,16 @@ namespace MBS.ui
                     checkCell.Value = "Error";
                     checkCell.Style.BackColor = System.Drawing.Color.LightCoral; // Comfortable red color
                 }
+            }
+        }
+
+        public static void ResetCheckColumn(DataGridView dtgv)
+        {
+            foreach (DataGridViewRow row in dtgv.Rows)
+            {
+                DataGridViewCell checkCell = row.Cells["check"];
+                checkCell.Value = string.Empty;
+                checkCell.Style.BackColor = System.Drawing.Color.White;
             }
         }
         #endregion
@@ -236,6 +228,7 @@ namespace MBS.ui
                 List<AvailableModule> fetchedData = await apiMethod.GetAvailableModuleAsync();
                 LoadDataIntoGrid(availableModuleTable, fetchedData);
                 UpdateModuleTypeCount(availableModuleTable, moduleQuantity); // Update the selected column
+                ResetCheckColumn(moduleQuantity); // Reset the Check column
                 return fetchedData;
             }
             catch

@@ -65,11 +65,16 @@ namespace MBS.ui
 
                 // Retrieve the "Project Name" parameter from the Revit document
                 string projectName = string.Empty;
-                Parameter projectNameParam = doc.ProjectInformation.LookupParameter("Project Name");
+                //Parameter projectNameParam = doc.ProjectInformation.LookupParameter("Project Name");
+                Parameter projectNameParam = doc.ProjectInformation.get_Parameter(BuiltInParameter.PROJECT_NAME);
                 if (projectNameParam != null)
                 {
                     projectName = projectNameParam.AsString();
                 }
+
+                // "Project Address" 
+                string projectAddress = string.Empty;
+                Parameter projectAddressParam = doc.ProjectInformation.get_Parameter(BuiltInParameter.PROJECT_ADDRESS);
 
                 string test = string.Empty;
                 Parameter testParam = doc.ProjectInformation.LookupParameter("Project GUID");
@@ -117,6 +122,11 @@ namespace MBS.ui
                     if (info.Member == "Building Name")
                     {
                         projectInfoTable.Rows[rowIndex].Cells["Value"].Value = projectName;
+                    }
+
+                    if (info.Member == "Location")
+                    {
+                        projectInfoTable.Rows[rowIndex].Cells["Value"].Value = projectAddressParam.AsString();
                     }
                 }
             }

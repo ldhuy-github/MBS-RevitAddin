@@ -268,7 +268,7 @@ namespace MBS.ui
 
         private void button5_Click(object sender, EventArgs e)
         {
-            RevitDocumentHelper.ExecuteExternalCommand(_commandData, "MBS.ui.SetProjectInfoCommand");
+            
         }
 
 
