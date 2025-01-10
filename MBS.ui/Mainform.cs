@@ -268,29 +268,7 @@ namespace MBS.ui
 
         private void button5_Click(object sender, EventArgs e)
         {
-            try
-            {
-                using (Transaction trans = new Transaction(_doc, "Set Project Name"))
-                {
-                    trans.Start();
-
-                    ProjectInfo projectInfo = _doc.ProjectInformation;
-                    Parameter param = projectInfo.get_Parameter(BuiltInParameter.PROJECT_NAME);
-
-                    if (param != null && param.StorageType == StorageType.String)
-                    {
-                        param.Set("New Project Name"); // Replace with your desired name
-                    }
-
-                    trans.Commit();
-                    TaskDialog.Show("Success", "Project name updated successfully!");
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"An error occurred: {ex.Message}", "Error");
-            }
-
+            RevitDocumentHelper.ExecuteExternalCommand(_commandData, "MBS.ui.SetProjectInfoCommand");
         }
 
 
