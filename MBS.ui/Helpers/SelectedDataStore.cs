@@ -8,6 +8,7 @@ namespace MBS.ui
         public static double TotalCarbonCredits { get; set; } = 0;
         public static double TotalCarbonLoads { get; set; } = 0;
 
+        #region Save selected modules
         public static void SaveSelectedModules(DataGridView data)
         {
             SelectedModuleIds.Clear();
@@ -43,8 +44,10 @@ namespace MBS.ui
                 }
             }
         }
+        #endregion
 
-        public static void LoadSelectedModules(DataGridView availableModuleTable, DataGridView moduleQuantity, Label carbonCreditsLabel, Label carbonLoadsLabel)
+        #region Load selected modules
+        public static void LoadSelectedModules(DataGridView availableModuleTable, DataGridView moduleQuantity)
         {            
             foreach (DataGridViewRow row in availableModuleTable.Rows)
             {
@@ -71,9 +74,9 @@ namespace MBS.ui
                 }
             }
 
-            carbonCreditsLabel.Text = $"{TotalCarbonCredits}";
-            carbonLoadsLabel.Text = $"{TotalCarbonLoads}";
+            
         }
+        #endregion
 
         public static void Clear()
         {
