@@ -10,19 +10,22 @@ namespace MBS.ui
         private static List<AvailableModule> _fetchedData; // Make _fetchedData static to persist across instances
         private Document _doc;
         private ExternalCommandData _commandData; // Store the ExternalCommandData
-        private string _creationGuid; // Store the CreationGUID
+        //private string _creationGuid; // Store the CreationGUID
+        //private Transaction _transaction;
+        private ProjectInfoModel _projectInfoModel;
 
-        public Mainform(ExternalCommandData commandData)
+        public Mainform(ExternalCommandData commandData, ProjectInfoModel projectInfoModel)
         {
             InitializeComponent();
             _commandData = commandData; // Store the ExternalCommandData
             _doc = commandData.Application.ActiveUIDocument.Document;
-            _creationGuid = _doc.CreationGUID.ToString(); // Get and store the CreationGUID
+            _projectInfoModel = projectInfoModel;
+            
             LoadInitialData();
 
-            // Initialize project info table
-            InitializeProjectInfoPanel();
-            //InitializeEndProjectInfoTable();
+            // New and End Project panel
+            NewEndProjectPanelHelper.InitializeNewProjectInfoTable(projectInfoTable, _projectInfoModel);
+            NewEndProjectPanelHelper.InitializeEndProjectInfoTable(endProjectInfoTable, _projectInfoModel);
 
             // Handle the CellValueChanged and CurrentCellDirtyStateChanged events
             availableModuleTable.CellValueChanged += AvailableModuleTable_CellValueChanged;
@@ -33,6 +36,7 @@ namespace MBS.ui
 
             // Check and update the check cells
             ModuleHelper.CheckAndUpdateCells(moduleQuantity);
+
         }
 
         private void LoadInitialData()
@@ -157,36 +161,21 @@ namespace MBS.ui
             allowTabSwitch = false;
         }
 
-        private void applyButton_Click(object sender, EventArgs e)
-        {
-            // Save selected data to the static store
-            SelectedDataStore.SaveSelectedModules(availableModuleTable);
-
-            MessageBox.Show("Selected data has been saved temporarily.", "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-            applyButton.Enabled = false; // Disable the Apply button after saving
-        }
-
         #region New and End Project tabs, switching tab buttons code
         private void button2_Click(object sender, EventArgs e) /// Confirm button for New Project
         {
-            if (!NewEndProjectPanelHelper.ValidateStartDate(projectInfoTable)) {return;}
             
-            // If the input is valid, proceed to show the confirmation dialog
-            var result = MessageBox.Show("Do you want to update the modules?", "Confirmation", MessageBoxButtons.OKCancel, MessageBoxIcon.Question);
-            if (result == DialogResult.OK)
-            {
-                // Call the POST API method here
-                // Example: PostSelectedModulesToAPI();
+            // Call the POST API method here
+            // Example: PostSelectedModulesToAPI();
 
-                // Switch to tabPage2 (Selected and Assigned Modules)
-                allowTabSwitch = true;
-                tabControl1.SelectedTab = tabPage2;
-                allowTabSwitch = false;
+            // Switch to tabPage2 (Selected and Assigned Modules)
+            allowTabSwitch = true;
+            tabControl1.SelectedTab = tabPage2;
+            allowTabSwitch = false;
 
-                // Disable the backButton
-                backButton.Enabled = false;
-            }
+            // Disable the backButton
+            backButton.Enabled = false;
+            
         }
 
         private void TabControl2_Selecting(object sender, TabControlCancelEventArgs e)
@@ -222,25 +211,13 @@ namespace MBS.ui
         }
         #endregion
 
-        #region New and End Project panel
-        private void InitializeProjectInfoPanel()
-        {
-            NewEndProjectPanelHelper.InitializeNewProjectInfoTable(projectInfoTable, _doc, _creationGuid);
-            NewEndProjectPanelHelper.InitializeEndProjectInfoTable(endProjectInfoTable, _doc);
-        
-        }
-        
+        #region New and End Project panel -> Confirm button logic
         private void button3_Click(object sender, EventArgs e) // Confirm button event handler
         {
-            if (!NewEndProjectPanelHelper.ValidateEndDate(endProjectInfoTable)){return;}
-
-            // If the input is valid, proceed to show the confirmation dialog
-            var result = MessageBox.Show("Do you want to update the modules?", "Confirmation", MessageBoxButtons.OKCancel, MessageBoxIcon.Question);
-            if (result == DialogResult.OK)
-            {
-                // Call the POST API method here
-                // Example: PostSelectedModulesToAPI();
-            }
+            
+            // Call the POST API method here
+            // Example: PostSelectedModulesToAPI();
+            
         }
         #endregion
 
@@ -268,7 +245,7 @@ namespace MBS.ui
 
         private void button5_Click(object sender, EventArgs e)
         {
-            
+
         }
 
 
@@ -285,6 +262,28 @@ namespace MBS.ui
         private void dataGridView1_CellContentClick_1(object sender, DataGridViewCellEventArgs e)
         {
 
+        }
+
+        private void button7_Click(object sender, EventArgs e) // OK button
+        {
+            DialogResult = DialogResult.OK;
+            Close();
+        }
+
+        private void button6_Click(object sender, EventArgs e) // Cancel button
+        {
+            DialogResult = DialogResult.Cancel;
+            Close();
+        }
+
+        private void applyButton_Click(object sender, EventArgs e) // Apply button
+        {
+            // Save selected data to the static store
+            SelectedDataStore.SaveSelectedModules(availableModuleTable);
+
+            MessageBox.Show("Selected data has been saved temporarily.", "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+            applyButton.Enabled = false; // Disable the Apply button after saving
         }
     }
 }

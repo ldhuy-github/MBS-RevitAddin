@@ -43,8 +43,6 @@
             Check = new DataGridViewTextBoxColumn();
             groupBox1 = new GroupBox();
             projectInfoTable = new DataGridView();
-            member = new DataGridViewTextBoxColumn();
-            value = new DataGridViewTextBoxColumn();
             button5 = new Button();
             button2 = new Button();
             tabControl1 = new TabControl();
@@ -88,16 +86,17 @@
             tabPage4 = new TabPage();
             groupBox3 = new GroupBox();
             endProjectInfoTable = new DataGridView();
-            Column1 = new DataGridViewTextBoxColumn();
-            Column2 = new DataGridViewTextBoxColumn();
             button4 = new Button();
             button3 = new Button();
             panel3 = new Panel();
             progressBar1 = new ProgressBar();
             loadButton = new Button();
-            applyButton = new Button();
             backButton = new Button();
             nextButton = new Button();
+            applyButton = new Button();
+            button6 = new Button();
+            button7 = new Button();
+            panel4 = new Panel();
             ((System.ComponentModel.ISupportInitialize)moduleQuantity).BeginInit();
             groupBox1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)projectInfoTable).BeginInit();
@@ -115,6 +114,7 @@
             groupBox3.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)endProjectInfoTable).BeginInit();
             panel3.SuspendLayout();
+            panel4.SuspendLayout();
             SuspendLayout();
             // 
             // button1
@@ -136,7 +136,6 @@
             dataGridViewCellStyle1.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
             moduleQuantity.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
             moduleQuantity.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            moduleQuantity.BackgroundColor = SystemColors.Control;
             moduleQuantity.BorderStyle = BorderStyle.Fixed3D;
             moduleQuantity.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             moduleQuantity.Columns.AddRange(new DataGridViewColumn[] { moduleType, Inmodel, selected, Assign, Check });
@@ -226,7 +225,6 @@
             projectInfoTable.AllowUserToDeleteRows = false;
             projectInfoTable.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             projectInfoTable.ColumnHeadersVisible = false;
-            projectInfoTable.Columns.AddRange(new DataGridViewColumn[] { member, value });
             projectInfoTable.Dock = DockStyle.Top;
             projectInfoTable.Location = new Point(10, 26);
             projectInfoTable.Name = "projectInfoTable";
@@ -236,22 +234,6 @@
             projectInfoTable.Size = new Size(654, 160);
             projectInfoTable.TabIndex = 7;
             projectInfoTable.CellContentClick += dataGridView1_CellContentClick_1;
-            // 
-            // member
-            // 
-            member.FillWeight = 101.522842F;
-            member.HeaderText = "Member";
-            member.Name = "member";
-            member.ReadOnly = true;
-            member.Width = 150;
-            // 
-            // value
-            // 
-            value.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            value.FillWeight = 98.47716F;
-            value.HeaderText = "Value";
-            value.Name = "value";
-            value.ReadOnly = true;
             // 
             // button5
             // 
@@ -308,7 +290,6 @@
             dataGridViewCellStyle4.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
             availableModuleTable.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle4;
             availableModuleTable.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            availableModuleTable.BackgroundColor = SystemColors.ButtonHighlight;
             availableModuleTable.BorderStyle = BorderStyle.Fixed3D;
             availableModuleTable.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             availableModuleTable.Columns.AddRange(new DataGridViewColumn[] { module_id, module_type_id, production_year, production_date, status, location_id, last_update, last_updated_by, installation_date, disassembly_date, use_period, carbon_credits, carbon_loads, select });
@@ -470,7 +451,6 @@
             dataGridViewCellStyle5.Font = new Font("Arial Narrow", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
             selectedModuleTable.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle5;
             selectedModuleTable.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            selectedModuleTable.BackgroundColor = SystemColors.ButtonHighlight;
             selectedModuleTable.BorderStyle = BorderStyle.Fixed3D;
             selectedModuleTable.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             selectedModuleTable.Columns.AddRange(new DataGridViewColumn[] { dataGridViewTextBoxColumn1, dataGridViewTextBoxColumn2, dataGridViewTextBoxColumn3, dataGridViewTextBoxColumn4, dataGridViewTextBoxColumn5, dataGridViewTextBoxColumn6, dataGridViewTextBoxColumn7, dataGridViewTextBoxColumn8, dataGridViewTextBoxColumn9, dataGridViewTextBoxColumn10, dataGridViewTextBoxColumn11, dataGridViewTextBoxColumn12, dataGridViewTextBoxColumn13, dataGridViewCheckBoxColumn1 });
@@ -613,9 +593,10 @@
             // 
             // panel1
             // 
-            panel1.BackColor = SystemColors.ButtonFace;
+            panel1.BackColor = SystemColors.ButtonHighlight;
             panel1.Controls.Add(groupBox2);
             panel1.Location = new Point(7, 13);
+            panel1.Margin = new Padding(0);
             panel1.Name = "panel1";
             panel1.Padding = new Padding(10);
             panel1.Size = new Size(679, 298);
@@ -636,8 +617,10 @@
             // 
             // panel2
             // 
+            panel2.BackColor = SystemColors.ButtonHighlight;
             panel2.Controls.Add(tabControl2);
             panel2.Location = new Point(685, 13);
+            panel2.Margin = new Padding(0);
             panel2.Name = "panel2";
             panel2.Padding = new Padding(10);
             panel2.Size = new Size(722, 298);
@@ -700,7 +683,6 @@
             endProjectInfoTable.AllowUserToDeleteRows = false;
             endProjectInfoTable.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             endProjectInfoTable.ColumnHeadersVisible = false;
-            endProjectInfoTable.Columns.AddRange(new DataGridViewColumn[] { Column1, Column2 });
             endProjectInfoTable.Dock = DockStyle.Top;
             endProjectInfoTable.Location = new Point(10, 26);
             endProjectInfoTable.Name = "endProjectInfoTable";
@@ -709,20 +691,6 @@
             endProjectInfoTable.RowTemplate.Resizable = DataGridViewTriState.False;
             endProjectInfoTable.Size = new Size(654, 160);
             endProjectInfoTable.TabIndex = 9;
-            // 
-            // Column1
-            // 
-            Column1.HeaderText = "Member";
-            Column1.Name = "Column1";
-            Column1.ReadOnly = true;
-            Column1.Width = 150;
-            // 
-            // Column2
-            // 
-            Column2.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            Column2.HeaderText = "Value";
-            Column2.Name = "Column2";
-            Column2.ReadOnly = true;
             // 
             // button4
             // 
@@ -748,9 +716,9 @@
             // 
             // panel3
             // 
+            panel3.BackColor = SystemColors.ButtonHighlight;
             panel3.Controls.Add(progressBar1);
             panel3.Controls.Add(loadButton);
-            panel3.Controls.Add(applyButton);
             panel3.Controls.Add(backButton);
             panel3.Controls.Add(nextButton);
             panel3.Controls.Add(tabControl1);
@@ -762,7 +730,7 @@
             // 
             // progressBar1
             // 
-            progressBar1.Location = new Point(10, 334);
+            progressBar1.Location = new Point(10, 333);
             progressBar1.MarqueeAnimationSpeed = 30;
             progressBar1.Name = "progressBar1";
             progressBar1.Size = new Size(200, 10);
@@ -773,7 +741,7 @@
             // 
             // loadButton
             // 
-            loadButton.Location = new Point(918, 319);
+            loadButton.Location = new Point(1024, 318);
             loadButton.Name = "loadButton";
             loadButton.Size = new Size(150, 25);
             loadButton.TabIndex = 10;
@@ -781,20 +749,9 @@
             loadButton.UseVisualStyleBackColor = true;
             loadButton.Click += loadButton_Click;
             // 
-            // applyButton
-            // 
-            applyButton.Enabled = false;
-            applyButton.Location = new Point(1286, 319);
-            applyButton.Name = "applyButton";
-            applyButton.Size = new Size(100, 25);
-            applyButton.TabIndex = 9;
-            applyButton.Text = "Apply";
-            applyButton.UseVisualStyleBackColor = true;
-            applyButton.Click += applyButton_Click;
-            // 
             // backButton
             // 
-            backButton.Location = new Point(1074, 319);
+            backButton.Location = new Point(1180, 318);
             backButton.Name = "backButton";
             backButton.Size = new Size(100, 25);
             backButton.TabIndex = 8;
@@ -804,7 +761,7 @@
             // 
             // nextButton
             // 
-            nextButton.Location = new Point(1180, 319);
+            nextButton.Location = new Point(1286, 318);
             nextButton.Name = "nextButton";
             nextButton.Size = new Size(100, 25);
             nextButton.TabIndex = 8;
@@ -812,12 +769,57 @@
             nextButton.UseVisualStyleBackColor = true;
             nextButton.Click += nextButton_Click;
             // 
+            // applyButton
+            // 
+            applyButton.Enabled = false;
+            applyButton.Location = new Point(1293, 12);
+            applyButton.Name = "applyButton";
+            applyButton.Size = new Size(100, 25);
+            applyButton.TabIndex = 9;
+            applyButton.Text = "Apply";
+            applyButton.UseVisualStyleBackColor = true;
+            applyButton.Click += applyButton_Click;
+            // 
+            // button6
+            // 
+            button6.Location = new Point(1187, 12);
+            button6.Name = "button6";
+            button6.Size = new Size(100, 25);
+            button6.TabIndex = 12;
+            button6.Text = "Cancel";
+            button6.UseVisualStyleBackColor = true;
+            button6.Click += button6_Click;
+            // 
+            // button7
+            // 
+            button7.Location = new Point(1081, 12);
+            button7.Name = "button7";
+            button7.Size = new Size(100, 25);
+            button7.TabIndex = 13;
+            button7.Text = "OK";
+            button7.UseVisualStyleBackColor = true;
+            button7.Click += button7_Click;
+            // 
+            // panel4
+            // 
+            panel4.BackColor = SystemColors.ButtonFace;
+            panel4.Controls.Add(button7);
+            panel4.Controls.Add(applyButton);
+            panel4.Controls.Add(button6);
+            panel4.Dock = DockStyle.Bottom;
+            panel4.Location = new Point(0, 659);
+            panel4.Margin = new Padding(0);
+            panel4.Name = "panel4";
+            panel4.Size = new Size(1417, 50);
+            panel4.TabIndex = 12;
+            // 
             // Mainform
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.ButtonFace;
-            ClientSize = new Size(1417, 668);
+            ClientSize = new Size(1417, 709);
+            Controls.Add(panel4);
             Controls.Add(panel2);
             Controls.Add(panel3);
             Controls.Add(panel1);
@@ -827,7 +829,6 @@
             Margin = new Padding(3, 4, 3, 4);
             MaximizeBox = false;
             Name = "Mainform";
-            Padding = new Padding(10);
             Text = "MBS ";
             Load += Mainform_Load;
             ((System.ComponentModel.ISupportInitialize)moduleQuantity).EndInit();
@@ -847,6 +848,7 @@
             groupBox3.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)endProjectInfoTable).EndInit();
             panel3.ResumeLayout(false);
+            panel4.ResumeLayout(false);
             ResumeLayout(false);
         }
 
@@ -911,10 +913,9 @@
         private DataGridView projectInfoTable;
         private DataGridView endProjectInfoTable;
         private GroupBox groupBox3;
-        private DataGridViewTextBoxColumn member;
-        private DataGridViewTextBoxColumn value;
-        private DataGridViewTextBoxColumn Column1;
-        private DataGridViewTextBoxColumn Column2;
+        private Button button7;
+        private Button button6;
+        private Panel panel4;
     }
 }
 
