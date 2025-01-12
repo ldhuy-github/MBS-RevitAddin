@@ -8,16 +8,49 @@ using Newtonsoft.Json;
 
 namespace MBS.ui
 {
-    internal class APIMethod
+    public class APIMethod
     {
         /// <summary>
         /// This includes the API methods for fetching and posting data.
-        /// 1. Fetching data
-        /// 2. Posting data: ModuleUse
+        /// 
+        /// 
+        /// Fetching data GET/available-modules
+        /// POST/module-use
         /// </summary>
         /// 
+        #region Check if CreationGUID exists in the database GET/project-exists
+        public async Task<bool> ProjectExistsAsync(string creationGuid)
+        {
+            // Implement the logic to check if the project exists in the database
+            // This is a placeholder implementation
+            // Replace with actual API call
+            //return await Task.FromResult(true);
+            await Task.CompletedTask;
+            return false;
+        }
+        #endregion
 
-        #region 1. Fetching data
+        #region Fetched existing project data GET/project-info
+        public async Task<ProjectInfoModel> GetProjectDataAsync(string creationGuid)
+        {
+            // Implement the logic to fetch project data from the database
+            // This is a placeholder implementation
+            // Replace with actual API call
+            return await Task.FromResult(new ProjectInfoModel
+            {
+                CreationGUID = creationGuid,
+                ProjectStatus = "Status from DB",
+                ProjectNumber = "Number from DB",
+                ProjectName = "Name from DB",
+                ProjectAddress = "Address from DB",
+                ProjectStartDate = "2023/01/01",
+                TotalCarbonCredits = 100.0,
+                TotalCarbonLoads = 50.0
+            });
+        }
+        #endregion
+
+        #region Fetching data GET/available-modules
         public async Task<List<AvailableModule>> GetAvailableModuleAsync()
         {
             using (HttpClient client = new HttpClient())
@@ -28,15 +61,14 @@ namespace MBS.ui
 
                 // Deserialize JSON data into a list of AvailableModule
                 return JsonConvert.DeserializeObject<List<AvailableModule>>(data) ?? new List<AvailableModule>();
-
             }
         }
         #endregion
 
-        #region 2. Posting data: ModuleUse
+        #region POST/module-use
         private static readonly HttpClient client = new HttpClient();
 
-        public static async Task<bool> PostSelectedModuleAsync(List<string> module_id, DateTime installation_date, string location_id)
+        public static async Task<bool> PostModuleUseAsync(List<string> module_id, DateTime installation_date, string location_id)
         {
             var postData = new PostModuleUse
             {

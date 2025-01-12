@@ -15,7 +15,7 @@ namespace MBS.ui
     {
         public ProjectInfoModel ProjectInfo { get; private set; }
 
-        public PullStatusForm(ProjectInfoModel projectInfo)
+        public PullStatusForm(ProjectInfoModel projectInfo, bool enableTextBoxes)
         {
             InitializeComponent();
             ProjectInfo = projectInfo;
@@ -27,6 +27,12 @@ namespace MBS.ui
             textBox4.Text = projectInfo.ProjectName;
             textBox5.Text = projectInfo.ProjectAddress;
             textBox6.Text = projectInfo.ProjectStartDate;
+
+            // Enable or disable text boxes based on the parameter
+            textBox3.Enabled = enableTextBoxes;
+            textBox4.Enabled = enableTextBoxes;
+            textBox5.Enabled = enableTextBoxes;
+            textBox6.Enabled = enableTextBoxes;
         }
 
         private void label1_Click(object sender, EventArgs e)

@@ -3,6 +3,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using System.Reflection;
 using MBS.ui;
+using System.Threading.Tasks;
 
 
 namespace MBS
@@ -38,45 +39,59 @@ namespace MBS
             projectInfoModel.ProjectStartDate = projectInfo.get_Parameter(BuiltInParameter.PROJECT_ISSUE_DATE).AsString();
 
 
-            #region Show Input dialog 
-            using (PullStatusForm form = new PullStatusForm(projectInfoModel))
+            // Check if CreationGUID exists in DB
+            APIMethod apiMethod = new APIMethod();
+            //bool projectExists = await apiMethod.ProjectExistsAsync(projectInfoModel.CreationGUID);
+            bool projectExists = false;
+
+            if (projectExists) // IF EXISTS
             {
-                if (form.ShowDialog() != System.Windows.Forms.DialogResult.OK)
-                {
-                    return Result.Cancelled;
-                }
-                // Get the project name from the dialog
-                //string projectName = form.ProjectName;
-                //#region Set the project parameter 
+                // Fetch project data from the database
+                //projectInfoModel = await apiMethod.GetProjectDataAsync(projectInfoModel.CreationGUID);
 
-                // Set the project parameter
-                try
+                // Show Input dialog with text boxes disabled
+                using (PullStatusForm form = new PullStatusForm(projectInfoModel, false))
                 {
-                    using (Transaction trans = new Transaction(doc, "Set Project Info"))
+                    if (form.ShowDialog() != System.Windows.Forms.DialogResult.OK)
                     {
-                        trans.Start();
-                        
-                        projectInfo.get_Parameter(BuiltInParameter.PROJECT_STATUS).Set(projectInfoModel.ProjectStatus);
-                        projectInfo.get_Parameter(BuiltInParameter.PROJECT_NUMBER).Set(projectInfoModel.ProjectNumber);
-                        projectInfo.get_Parameter(BuiltInParameter.PROJECT_NAME).Set(projectInfoModel.ProjectName);
-                        projectInfo.get_Parameter(BuiltInParameter.PROJECT_ADDRESS).Set(projectInfoModel.ProjectAddress);
-                        projectInfo.get_Parameter(BuiltInParameter.PROJECT_ISSUE_DATE).Set(projectInfoModel.ProjectStartDate);
-                        trans.Commit();
-
+                        return Result.Cancelled;
                     }
-                    TaskDialog.Show("Success", "Project information parameters updated successfully!");
                 }
-                catch (Exception ex)
-                {
-                    TaskDialog.Show("Error", $"An error occurred: {ex.Message}");
-                    return Result.Failed;
-                }
-                //#endregion
             }
-            #endregion
-
+            else // IF NOT EXISTS
+            {
+                // Show Input dialog with text boxes enabled
+                using (PullStatusForm form = new PullStatusForm(projectInfoModel, true))
+                {
+                    if (form.ShowDialog() != System.Windows.Forms.DialogResult.OK)
+                    {
+                        return Result.Cancelled;
+                    }
+                
+                    // Set the project parameter
+                    try
+                    {
+                        using (Transaction trans = new Transaction(doc, "Set Project Info"))
+                        {
+                            trans.Start();
+                        
+                            projectInfo.get_Parameter(BuiltInParameter.PROJECT_STATUS).Set(projectInfoModel.ProjectStatus);
+                            projectInfo.get_Parameter(BuiltInParameter.PROJECT_NUMBER).Set(projectInfoModel.ProjectNumber);
+                            projectInfo.get_Parameter(BuiltInParameter.PROJECT_NAME).Set(projectInfoModel.ProjectName);
+                            projectInfo.get_Parameter(BuiltInParameter.PROJECT_ADDRESS).Set(projectInfoModel.ProjectAddress);
+                            projectInfo.get_Parameter(BuiltInParameter.PROJECT_ISSUE_DATE).Set(projectInfoModel.ProjectStartDate);
+                            trans.Commit();
+                        }
+                        TaskDialog.Show("Success", "Project information parameters updated successfully!");
+                    }
+                    catch (Exception ex)
+                    {
+                        TaskDialog.Show("Error", $"An error occurred: {ex.Message}");
+                        return Result.Failed;
+                    }
+                }
+            }
             
-
             #region Open the Mainform dialog
             using (System.Windows.Forms.Form form = new Mainform(commandData, projectInfoModel))
             {
