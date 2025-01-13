@@ -3,6 +3,7 @@ using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using System.Reflection;
 using MBS.ui;
+using System.Threading.Tasks;
 
 
 namespace MBS
@@ -13,7 +14,6 @@ namespace MBS
     [Transaction(TransactionMode.Manual)]
     public class OpenUICommand : IExternalCommand
     {
-        
         /// <summary>
         /// Execute when the button is clicked. 
         /// Pop up the UI from Mainform.cs
@@ -26,10 +26,76 @@ namespace MBS
             UIApplication uiApp = commandData.Application; 
             Document doc = uiApp.ActiveUIDocument.Document;
 
-            //using(System.Windows.Forms.Form form = new Mainform(doc))
-            using (System.Windows.Forms.Form form = new Mainform(commandData))
+            // Create a new ProjectInfoModel instance
+            ProjectInfoModel projectInfoModel = new ProjectInfoModel();
+
+            // Get the current project information
+            ProjectInfo projectInfo = doc.ProjectInformation;
+            projectInfoModel.CreationGUID = doc.CreationGUID.ToString();
+            projectInfoModel.ProjectStatus = projectInfo.get_Parameter(BuiltInParameter.PROJECT_STATUS).AsString();
+            projectInfoModel.ProjectNumber = projectInfo.get_Parameter(BuiltInParameter.PROJECT_NUMBER).AsString();
+            projectInfoModel.ProjectName = projectInfo.get_Parameter(BuiltInParameter.PROJECT_NAME).AsString();
+            projectInfoModel.ProjectAddress = projectInfo.get_Parameter(BuiltInParameter.PROJECT_ADDRESS).AsString();
+            projectInfoModel.ProjectStartDate = projectInfo.get_Parameter(BuiltInParameter.PROJECT_ISSUE_DATE).AsString();
+
+
+            // Check if CreationGUID exists in DB
+            APIMethod apiMethod = new APIMethod();
+            //bool projectExists = await apiMethod.ProjectExistsAsync(projectInfoModel.CreationGUID);
+            bool projectExists = false;
+
+            if (projectExists) // IF EXISTS
             {
-                if(form.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+                // Fetch project data from the database
+                //projectInfoModel = await apiMethod.GetProjectDataAsync(projectInfoModel.CreationGUID);
+
+                // Show Input dialog with text boxes disabled
+                using (PullStatusForm form = new PullStatusForm(projectInfoModel, false))
+                {
+                    if (form.ShowDialog() != System.Windows.Forms.DialogResult.OK)
+                    {
+                        return Result.Cancelled;
+                    }
+                }
+            }
+            else // IF NOT EXISTS
+            {
+                // Show Input dialog with text boxes enabled
+                using (PullStatusForm form = new PullStatusForm(projectInfoModel, true))
+                {
+                    if (form.ShowDialog() != System.Windows.Forms.DialogResult.OK)
+                    {
+                        return Result.Cancelled;
+                    }
+                
+                    // Set the project parameter
+                    try
+                    {
+                        using (Transaction trans = new Transaction(doc, "Set Project Info"))
+                        {
+                            trans.Start();
+                        
+                            projectInfo.get_Parameter(BuiltInParameter.PROJECT_STATUS).Set(projectInfoModel.ProjectStatus);
+                            projectInfo.get_Parameter(BuiltInParameter.PROJECT_NUMBER).Set(projectInfoModel.ProjectNumber);
+                            projectInfo.get_Parameter(BuiltInParameter.PROJECT_NAME).Set(projectInfoModel.ProjectName);
+                            projectInfo.get_Parameter(BuiltInParameter.PROJECT_ADDRESS).Set(projectInfoModel.ProjectAddress);
+                            projectInfo.get_Parameter(BuiltInParameter.PROJECT_ISSUE_DATE).Set(projectInfoModel.ProjectStartDate);
+                            trans.Commit();
+                        }
+                        TaskDialog.Show("Success", "Project information parameters updated successfully!");
+                    }
+                    catch (Exception ex)
+                    {
+                        TaskDialog.Show("Error", $"An error occurred: {ex.Message}");
+                        return Result.Failed;
+                    }
+                }
+            }
+            
+            #region Open the Mainform dialog
+            using (System.Windows.Forms.Form form = new Mainform(commandData, projectInfoModel))
+            {
+                if (form.ShowDialog() == System.Windows.Forms.DialogResult.OK)
                 {
                     return Result.Succeeded;
                 }
@@ -38,45 +104,6 @@ namespace MBS
                     return Result.Failed;
                 }
             }
-
-            #region Dynamically load the MBS.ui assembly -> Not used
-            //try
-            //{
-            //    // Dynamically load the MBS.ui assembly
-            //    Assembly uiAssembly = Assembly.Load("MBS.ui");
-            //    if (uiAssembly == null)
-            //    {
-            //        message = "Failed to load MBS.ui assembly.";
-            //        return Result.Failed;
-            //    }
-            // b5e8ca9c - 6b95 - 44a1 - aae5 - a13d41c900f6
-            //    // Get the UIService type
-            //    Type uiServiceType = uiAssembly.GetType("MBS.ui.UIService");
-            //    if (uiServiceType == null)
-            //    {
-            //        message = "Failed to find UIService class in MBS.ui.";
-            //        return Result.Failed;
-            //    }
-
-            //    // Ensure UIService implements IUIService
-            //    if (Activator.CreateInstance(uiServiceType) is IUIService uiService)
-            //    {
-            //        // Show the UI
-            //        uiService.ShowUI();
-            //        return Result.Succeeded;
-            //    }
-            //    else
-            //    {
-            //        message = "UIService does not implement IUIService.";
-            //        return Result.Failed;
-            //    }
-            //}
-            //catch (System.Exception ex)
-            //{
-            //    message = ex.Message;                
-            //}
-
-            //return Result.Failed;
             #endregion
         }
     }

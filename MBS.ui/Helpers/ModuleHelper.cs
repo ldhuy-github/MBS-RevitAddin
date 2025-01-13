@@ -107,7 +107,7 @@ namespace MBS.ui
         }
         #endregion
 
-        
+
 
         #region 4. Update carbon credits and loads 
         public static void UpdateCarbonCreditsAndLoads(DataGridView availableModuleTable, DataGridView projectInfoTable)
@@ -124,7 +124,7 @@ namespace MBS.ui
                 }
             }
 
-            // Update the "Total Carbon Credits" row
+            // Update the "Total Carbon Credits" and "Total Carbon Loads" rows
             foreach (DataGridViewRow row in projectInfoTable.Rows)
             {
                 if (row.Cells["Member"].Value.ToString() == "Total Carbon Credits")
