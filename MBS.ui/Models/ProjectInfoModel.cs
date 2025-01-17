@@ -21,5 +21,9 @@ namespace MBS.ui
         public string StorageID { get; set; }
         public string StorageLocation { get; set; }
         public string ImpactsBeyondCurrentSystemBoundary { get; set; }
+
+        // Property to store a list of module types
+        public List<ModuleType> ModuleTypes { get; set; } = new List<ModuleType>();
     }
+
 }

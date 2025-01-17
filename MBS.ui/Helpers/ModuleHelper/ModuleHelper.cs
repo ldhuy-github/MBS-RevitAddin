@@ -18,7 +18,7 @@ namespace MBS.ui
         /// .
         /// </summary>
         /// <param name="dtgv"></param>
-        public static void PopulateModuleQuantity(DataGridView dtgv, Document doc)
+        public static void PopulateModuleQuantity(DataGridView dtgv, Document doc) // change to PopulateModuleQuantityByCreationGUID below
         {
             // Clear existing rows
             dtgv.Rows.Clear();
@@ -66,6 +66,66 @@ namespace MBS.ui
                 dtgv.Rows.Add(entry.Key, entry.Value);
             }
         }
+
+        // test new method to assign Module Type of Linked Models based on their CreationGUID
+        public static void PopulateModuleQuantityByCreationGUID(DataGridView dtgv, Document doc, List<ModuleType> moduleTypes)
+        {
+            // Clear existing rows
+            dtgv.Rows.Clear();
+
+            // Dictionary to store unique CreationGUID and their instance counts
+            Dictionary<string, int> linkTypeCounts = new Dictionary<string, int>();
+
+            // Retrieve all RevitLinkInstance elements in the document
+            FilteredElementCollector collector = new FilteredElementCollector(doc);
+            ICollection<Element> linkInstances = collector.OfClass(typeof(RevitLinkInstance)).ToElements();
+
+            // Iterate through each RevitLinkInstance element
+            foreach (RevitLinkInstance linkInstance in linkInstances)
+            {
+                // Get the linked document
+                Document linkedDoc = linkInstance.GetLinkDocument();
+                if (linkedDoc != null)
+                {
+                    // Get the CreationGUID of the linked document
+                    string creationGUID = linkedDoc.CreationGUID.ToString();
+
+                    // Find the corresponding ModuleTypeID from the moduleTypes list
+                    var moduleType = moduleTypes.FirstOrDefault(m => m.CreationGUID == creationGUID);
+                    if (moduleType != null)
+                    {
+                        string moduleTypeId = moduleType.ModuleTypeID;
+
+                        // Count the number of instances of this RevitLinkInstance
+                        if (linkTypeCounts.ContainsKey(moduleTypeId))
+                        {
+                            linkTypeCounts[moduleTypeId]++;
+                        }
+                        else
+                        {
+                            linkTypeCounts[moduleTypeId] = 1;
+                        }
+                    }
+
+                    //// Count the number of instances of this RevitLinkInstance
+                    //if (linkTypeCounts.ContainsKey(creationGUID))
+                    //{
+                    //    linkTypeCounts[creationGUID]++;
+                    //}
+                    //else
+                    //{
+                    //    linkTypeCounts[creationGUID] = 1;
+                    //}
+                }
+            }
+
+            // Populate the DataGridView with the unique ModuleTypeID and instance counts
+            foreach (var entry in linkTypeCounts)
+            {
+                dtgv.Rows.Add(entry.Key, entry.Value);
+            }
+        }
+
         #endregion
 
         #region 2. Update module type count

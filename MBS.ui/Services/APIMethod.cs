@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Autodesk.Revit.UI;
 using Newtonsoft.Json;
 
 namespace MBS.ui
@@ -21,12 +22,18 @@ namespace MBS.ui
         #region Check if CreationGUID exists in the database GET/project-exists
         public async Task<bool> ProjectExistsAsync(string creationGuid)
         {
-            // Implement the logic to check if the project exists in the database
-            // This is a placeholder implementation
-            // Replace with actual API call
-            //return await Task.FromResult(true);
-            await Task.CompletedTask;
-            return false;
+            try
+            {
+                HttpResponseMessage response = await client.GetAsync($"http://localhost:8000/bim/project-exists/{creationGuid}"); // replace real API endpoint
+                response.EnsureSuccessStatusCode();
+                string responseBody = await response.Content.ReadAsStringAsync();
+                return JsonConvert.DeserializeObject<bool>(responseBody);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"API is not created. An error occurred: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
         }
         #endregion
 
@@ -48,6 +55,33 @@ namespace MBS.ui
                 TotalCarbonLoads = 50.0
             });
         }
+        #endregion
+
+        #region Get ModuleType data GET/module-types
+        public async Task<List<ModuleType>> GetModuleTypesAsync()
+        {
+            // Implement the logic to fetch module types from the database
+            // This is a placeholder implementation
+            try
+            {
+                HttpResponseMessage response = await client.GetAsync("http://localhost:8000/bim/module-types/"); // replace real API endpoint
+                response.EnsureSuccessStatusCode();
+                string data = await response.Content.ReadAsStringAsync();
+
+                // Deserialize JSON data into a list of ModuleType
+                return JsonConvert.DeserializeObject<List<ModuleType>>(data) ?? new List<ModuleType>();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"API cannot connect. An error occurred: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return new List<ModuleType>
+                {
+                    new ModuleType { ModuleTypeID = "Test", CreationGUID = "0cc2e96a-1591-469d-abda-bf0e95db6e1c" },
+                    new ModuleType { ModuleTypeID = "T001", CreationGUID = "6d709a6f-f2d6-44d6-b9d6-ba8150d857a8" },
+                };
+            }
+        }
+
         #endregion
 
         #region Fetching data GET/available-modules

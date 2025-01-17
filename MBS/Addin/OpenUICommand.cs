@@ -25,6 +25,7 @@ namespace MBS
         {
             UIApplication uiApp = commandData.Application; 
             Document doc = uiApp.ActiveUIDocument.Document;
+            APIMethod apiMethod = new APIMethod();
 
             // Create a new ProjectInfoModel instance
             ProjectInfoModel projectInfoModel = new ProjectInfoModel();
@@ -38,11 +39,15 @@ namespace MBS
             projectInfoModel.ProjectAddress = projectInfo.get_Parameter(BuiltInParameter.PROJECT_ADDRESS).AsString();
             projectInfoModel.ProjectStartDate = projectInfo.get_Parameter(BuiltInParameter.PROJECT_ISSUE_DATE).AsString();
 
+            // Fetch module types from the database
+            projectInfoModel.ModuleTypes = Task.Run(() => apiMethod.GetModuleTypesAsync()).Result;
+
 
             // Check if CreationGUID exists in DB
-            APIMethod apiMethod = new APIMethod();
-            //bool projectExists = await apiMethod.ProjectExistsAsync(projectInfoModel.CreationGUID);
-            bool projectExists = false;
+
+            bool projectExists = Task.Run(() => apiMethod.ProjectExistsAsync(projectInfoModel.CreationGUID)).Result;
+
+            //bool projectExists = false;
 
             if (projectExists) // IF EXISTS
             {

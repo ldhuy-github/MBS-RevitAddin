@@ -32,8 +32,9 @@ namespace MBS.ui
             availableModuleTable.CurrentCellDirtyStateChanged += AvailableModuleTable_CurrentCellDirtyStateChanged;
 
             // Populate moduleQuantity DataGridView with RevitLinkType data
-            ModuleHelper.PopulateModuleQuantity(moduleQuantity, _doc);
-
+            //ModuleHelper.PopulateModuleQuantity(moduleQuantity, _doc);
+            ModuleHelper.PopulateModuleQuantityByCreationGUID(moduleQuantity, _doc, _projectInfoModel.ModuleTypes);
+            
             // Check and update the check cells
             ModuleHelper.CheckAndUpdateCells(moduleQuantity);
 
