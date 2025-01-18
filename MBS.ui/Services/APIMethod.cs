@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Autodesk.Revit.UI;
 using Newtonsoft.Json;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace MBS.ui
 {
@@ -19,7 +20,7 @@ namespace MBS.ui
         /// POST/module-use
         /// </summary>
         /// 
-        #region Check if CreationGUID exists in the database GET/project-exists
+        #region Check if CreationGUID exists in the database GET /revit/project-exists
         public async Task<bool> ProjectExistsAsync(string creationGuid)
         {
             try
@@ -37,12 +38,11 @@ namespace MBS.ui
         }
         #endregion
 
-        #region Fetched existing project data GET/project-info
+        #region Fetched existing project data GET /revit/project-info
         public async Task<ProjectInfoModel> GetProjectDataAsync(string creationGuid)
         {
             // Implement the logic to fetch project data from the database
-            // This is a placeholder implementation
-            // Replace with actual API call
+             
             return await Task.FromResult(new ProjectInfoModel
             {
                 CreationGUID = creationGuid,
@@ -51,13 +51,14 @@ namespace MBS.ui
                 ProjectName = "Name from DB",
                 ProjectAddress = "Address from DB",
                 ProjectStartDate = "2023/01/01",
-                TotalCarbonCredits = 100.0,
-                TotalCarbonLoads = 50.0
+                //TotalCarbonCredits = 100.0,
+                //TotalCarbonLoads = 50.0
             });
+        
         }
         #endregion
 
-        #region Get ModuleType data GET/module-types
+        #region Get ModuleType data GET/revit/module-types
         public async Task<List<ModuleType>> GetModuleTypesAsync()
         {
             // Implement the logic to fetch module types from the database
@@ -74,17 +75,25 @@ namespace MBS.ui
             catch (Exception ex)
             {
                 MessageBox.Show($"API cannot connect. An error occurred: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return new List<ModuleType>
+                return new List<ModuleType> // this is temporary return value
                 {
-                    new ModuleType { ModuleTypeID = "Test", CreationGUID = "0cc2e96a-1591-469d-abda-bf0e95db6e1c" },
-                    new ModuleType { ModuleTypeID = "T001", CreationGUID = "6d709a6f-f2d6-44d6-b9d6-ba8150d857a8" },
+                    new ModuleType { ModuleTypeID = "T001", CreationGUID = "354975ed-61bb-4a79-b294-95fffe641277" },
+                    new ModuleType { ModuleTypeID = "T002", CreationGUID = "8f88f67b-bd9b-49e9-8c01-b078b7262dc9" },
+                    new ModuleType { ModuleTypeID = "T003", CreationGUID = "bba9fa8e-6dc0-417c-ac7c-b1fcfde527d6" },
+                    new ModuleType { ModuleTypeID = "T004", CreationGUID = "418aa612-3ca0-47cb-9e24-1621da4e61a3" },
+                    new ModuleType { ModuleTypeID = "T011", CreationGUID = "df33fcd2-d431-4248-b0c1-3b984b62077e" },
+                    new ModuleType { ModuleTypeID = "T012", CreationGUID = "2eeabb0b-6c92-40b2-bf40-eabb158bfe51" },
+                    new ModuleType { ModuleTypeID = "T021", CreationGUID = "e616b312-7958-4d42-a0e6-bdc817ff48f8" },
+                    new ModuleType { ModuleTypeID = "T022", CreationGUID = "6702e440-7b96-4957-993e-d225d2ac6124" },
+                    new ModuleType { ModuleTypeID = "T023", CreationGUID = "fef2a6f6-cdcc-438c-8459-9a0179ec94e9" },
+                    new ModuleType { ModuleTypeID = "T031", CreationGUID = "7be5842e-1f5f-42e0-99e7-9d38537aea7a" },
                 };
             }
         }
 
         #endregion
 
-        #region Fetching data GET/available-modules
+        #region Fetching data GET /revit/available-modules
         public async Task<List<AvailableModule>> GetAvailableModuleAsync()
         {
             using (HttpClient client = new HttpClient())
@@ -99,7 +108,7 @@ namespace MBS.ui
         }
         #endregion
 
-        #region POST/module-use
+        #region POST /revit/module-use
         private static readonly HttpClient client = new HttpClient();
 
         public static async Task<bool> PostModuleUseAsync(List<string> module_id, DateTime installation_date, string location_id)
@@ -128,7 +137,7 @@ namespace MBS.ui
         }
         #endregion
 
-        #region 3. Posting data: ModuleEnd
+        #region POST /revit/module-end
         //public static async Task<bool> PostModuleEndAsync(List<string> module_id, DateTime end_date)
         //{
         //    var postData = new PostModuleEnd

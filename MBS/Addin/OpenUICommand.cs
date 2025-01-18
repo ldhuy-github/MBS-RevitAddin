@@ -1,9 +1,11 @@
 ﻿using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
+using TaskDialog = Autodesk.Revit.UI.TaskDialog;
 using System.Reflection;
 using MBS.ui;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 
 
 namespace MBS
@@ -39,20 +41,18 @@ namespace MBS
             projectInfoModel.ProjectAddress = projectInfo.get_Parameter(BuiltInParameter.PROJECT_ADDRESS).AsString();
             projectInfoModel.ProjectStartDate = projectInfo.get_Parameter(BuiltInParameter.PROJECT_ISSUE_DATE).AsString();
 
+
+            #region old approach
             // Fetch module types from the database
             projectInfoModel.ModuleTypes = Task.Run(() => apiMethod.GetModuleTypesAsync()).Result;
 
-
             // Check if CreationGUID exists in DB
-
             bool projectExists = Task.Run(() => apiMethod.ProjectExistsAsync(projectInfoModel.CreationGUID)).Result;
-
-            //bool projectExists = false;
 
             if (projectExists) // IF EXISTS
             {
                 // Fetch project data from the database
-                //projectInfoModel = await apiMethod.GetProjectDataAsync(projectInfoModel.CreationGUID);
+                projectInfoModel = Task.Run(() => apiMethod.GetProjectDataAsync(projectInfoModel.CreationGUID)).Result;
 
                 // Show Input dialog with text boxes disabled
                 using (PullStatusForm form = new PullStatusForm(projectInfoModel, false))
@@ -72,14 +72,14 @@ namespace MBS
                     {
                         return Result.Cancelled;
                     }
-                
+
                     // Set the project parameter
                     try
                     {
                         using (Transaction trans = new Transaction(doc, "Set Project Info"))
                         {
                             trans.Start();
-                        
+
                             projectInfo.get_Parameter(BuiltInParameter.PROJECT_STATUS).Set(projectInfoModel.ProjectStatus);
                             projectInfo.get_Parameter(BuiltInParameter.PROJECT_NUMBER).Set(projectInfoModel.ProjectNumber);
                             projectInfo.get_Parameter(BuiltInParameter.PROJECT_NAME).Set(projectInfoModel.ProjectName);
@@ -96,7 +96,8 @@ namespace MBS
                     }
                 }
             }
-            
+            #endregion
+
             #region Open the Mainform dialog
             using (System.Windows.Forms.Form form = new Mainform(commandData, projectInfoModel))
             {
