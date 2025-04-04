@@ -34,9 +34,9 @@ namespace MBS.ui
                 // Add project information to the New Project table
                 projectInfoTable.Rows.Add("Creation GUID", projectInfoModel.CreationGUID);
                 projectInfoTable.Rows.Add("Project Status", projectInfoModel.ProjectStatus);
-                projectInfoTable.Rows.Add("Project Number", projectInfoModel.ProjectNumber);
+                projectInfoTable.Rows.Add("Project Number", projectInfoModel.ProjectID);
                 projectInfoTable.Rows.Add("Project Name", projectInfoModel.ProjectName); 
-                projectInfoTable.Rows.Add("Project Address", projectInfoModel.ProjectAddress);
+                projectInfoTable.Rows.Add("Project Address", projectInfoModel.LocationID);
                 projectInfoTable.Rows.Add("Project Start Date", projectInfoModel.ProjectStartDate);
                 // Add rows for Total Carbon Credits and Total Carbon Loads
                 projectInfoTable.Rows.Add("Total Carbon Credits", projectInfoModel.TotalCarbonCredits.ToString());

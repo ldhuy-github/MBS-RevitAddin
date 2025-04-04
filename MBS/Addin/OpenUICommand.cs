@@ -28,76 +28,79 @@ namespace MBS
             UIApplication uiApp = commandData.Application; 
             Document doc = uiApp.ActiveUIDocument.Document;
             APIMethod apiMethod = new APIMethod();
+            ProjectInfo projectInfo = doc.ProjectInformation;
 
             // Create a new ProjectInfoModel instance
+            string creationGuid = doc.CreationGUID.ToString();
             ProjectInfoModel projectInfoModel = new ProjectInfoModel();
+            bool hasFetchedData = false;
 
-            // Get the current project information
-            ProjectInfo projectInfo = doc.ProjectInformation;
-            projectInfoModel.CreationGUID = doc.CreationGUID.ToString();
+            #region Might use later
             projectInfoModel.ProjectStatus = projectInfo.get_Parameter(BuiltInParameter.PROJECT_STATUS).AsString();
-            projectInfoModel.ProjectNumber = projectInfo.get_Parameter(BuiltInParameter.PROJECT_NUMBER).AsString();
+            projectInfoModel.ProjectID = projectInfo.get_Parameter(BuiltInParameter.PROJECT_NUMBER).AsString();
             projectInfoModel.ProjectName = projectInfo.get_Parameter(BuiltInParameter.PROJECT_NAME).AsString();
-            projectInfoModel.ProjectAddress = projectInfo.get_Parameter(BuiltInParameter.PROJECT_ADDRESS).AsString();
+            projectInfoModel.LocationID = projectInfo.get_Parameter(BuiltInParameter.PROJECT_ADDRESS).AsString();
             projectInfoModel.ProjectStartDate = projectInfo.get_Parameter(BuiltInParameter.PROJECT_ISSUE_DATE).AsString();
-
-
-            #region old approach
-            // Fetch module types from the database
-            projectInfoModel.ModuleTypes = Task.Run(() => apiMethod.GetModuleTypesAsync()).Result;
-
-            // Check if CreationGUID exists in DB
-            bool projectExists = Task.Run(() => apiMethod.ProjectExistsAsync(projectInfoModel.CreationGUID)).Result;
-
-            if (projectExists) // IF EXISTS
-            {
-                // Fetch project data from the database
-                projectInfoModel = Task.Run(() => apiMethod.GetProjectDataAsync(projectInfoModel.CreationGUID)).Result;
-
-                // Show Input dialog with text boxes disabled
-                using (PullStatusForm form = new PullStatusForm(projectInfoModel, false))
-                {
-                    if (form.ShowDialog() != System.Windows.Forms.DialogResult.OK)
-                    {
-                        return Result.Cancelled;
-                    }
-                }
-            }
-            else // IF NOT EXISTS
-            {
-                // Show Input dialog with text boxes enabled
-                using (PullStatusForm form = new PullStatusForm(projectInfoModel, true))
-                {
-                    if (form.ShowDialog() != System.Windows.Forms.DialogResult.OK)
-                    {
-                        return Result.Cancelled;
-                    }
-
-                    // Set the project parameter
-                    try
-                    {
-                        using (Transaction trans = new Transaction(doc, "Set Project Info"))
-                        {
-                            trans.Start();
-
-                            projectInfo.get_Parameter(BuiltInParameter.PROJECT_STATUS).Set(projectInfoModel.ProjectStatus);
-                            projectInfo.get_Parameter(BuiltInParameter.PROJECT_NUMBER).Set(projectInfoModel.ProjectNumber);
-                            projectInfo.get_Parameter(BuiltInParameter.PROJECT_NAME).Set(projectInfoModel.ProjectName);
-                            projectInfo.get_Parameter(BuiltInParameter.PROJECT_ADDRESS).Set(projectInfoModel.ProjectAddress);
-                            projectInfo.get_Parameter(BuiltInParameter.PROJECT_ISSUE_DATE).Set(projectInfoModel.ProjectStartDate);
-                            trans.Commit();
-                        }
-                        TaskDialog.Show("Success", "Project information parameters updated successfully!");
-                    }
-                    catch (Exception ex)
-                    {
-                        TaskDialog.Show("Error", $"An error occurred: {ex.Message}");
-                        return Result.Failed;
-                    }
-                }
-            }
             #endregion
 
+            try
+            {
+                // ✅ Attempt to fetch project data from the API
+                var fetchedData = Task.Run(() => apiMethod.GetProjectDataAsync(creationGuid)).Result;
+
+                if (fetchedData != null)
+                {
+                    projectInfoModel = fetchedData; // Assign fetched data to projectInfoModel
+                    hasFetchedData = true; // Set the flag to true if data is fetched
+                }
+                else
+                {
+                    MessageBox.Show("Project's CreationGUID has not existed in the database.", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (AggregateException ex) when (ex.InnerException is HttpRequestException)
+            {
+                MessageBox.Show($"Failed to connect to the API. Please check your network or API service.\n\nError: {ex.InnerException.Message}",
+                    "Connection Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"An unexpected error occurred: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+
+            // ✅ Show PullStatusForm based on whether fetchedData exists
+            using (PullStatusForm form = hasFetchedData
+                ? new PullStatusForm(creationGuid, projectInfoModel, false)
+                : new PullStatusForm(creationGuid, projectInfoModel, true))
+            {
+                if (form.ShowDialog() != DialogResult.OK)
+                {
+                    return Result.Cancelled; // Stop execution if PullStatusForm is canceled
+                }
+
+                // Update projectInfoModel with the values from the form
+                try
+                {
+                    using (Transaction trans = new Transaction(doc, "Set Project Info"))
+                    {
+                        trans.Start();
+
+                        projectInfo.get_Parameter(BuiltInParameter.PROJECT_STATUS).Set(projectInfoModel.ProjectStatus);
+                        projectInfo.get_Parameter(BuiltInParameter.PROJECT_NUMBER).Set(projectInfoModel.ProjectID);
+                        projectInfo.get_Parameter(BuiltInParameter.PROJECT_NAME).Set(projectInfoModel.ProjectName);
+                        projectInfo.get_Parameter(BuiltInParameter.PROJECT_ADDRESS).Set(projectInfoModel.LocationID);
+                        projectInfo.get_Parameter(BuiltInParameter.PROJECT_ISSUE_DATE).Set(projectInfoModel.ProjectStartDate);
+                        trans.Commit();
+                    }
+                    TaskDialog.Show("Success", "Project information parameters updated successfully!");
+                }
+                catch (Exception ex)
+                {
+                    TaskDialog.Show("Error", $"An error occurred: {ex.Message}");
+                    return Result.Failed;
+                }
+            }
+            
             #region Open the Mainform dialog
             using (System.Windows.Forms.Form form = new Mainform(commandData, projectInfoModel))
             {

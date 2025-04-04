@@ -15,17 +15,17 @@ namespace MBS.ui
     {
         public ProjectInfoModel ProjectInfo { get; private set; }
 
-        public PullStatusForm(ProjectInfoModel projectInfo, bool enableTextBoxes)
+        public PullStatusForm(string creationGuid, ProjectInfoModel projectInfo, bool enableTextBoxes)
         {
             InitializeComponent();
             ProjectInfo = projectInfo;
 
             // Set initial values for text boxes
-            textBox1.Text = projectInfo.CreationGUID;
+            textBox1.Text = creationGuid;
             textBox2.Text = projectInfo.ProjectStatus;
-            textBox3.Text = projectInfo.ProjectNumber;
+            textBox3.Text = projectInfo.ProjectID;
             textBox4.Text = projectInfo.ProjectName;
-            textBox5.Text = projectInfo.ProjectAddress;
+            textBox5.Text = projectInfo.LocationID;
             textBox6.Text = projectInfo.ProjectStartDate;
 
             // Enable or disable text boxes based on the parameter
@@ -51,9 +51,9 @@ namespace MBS.ui
             // Set the ProjectInfo properties to the values of the text boxes
             ProjectInfo.CreationGUID = textBox1.Text;
             ProjectInfo.ProjectStatus = textBox2.Text;
-            ProjectInfo.ProjectNumber = textBox3.Text;
+            ProjectInfo.ProjectID = textBox3.Text;
             ProjectInfo.ProjectName = textBox4.Text;
-            ProjectInfo.ProjectAddress = textBox5.Text;
+            ProjectInfo.LocationID = textBox5.Text;
             ProjectInfo.ProjectStartDate = textBox6.Text;
 
             DialogResult = DialogResult.OK;
@@ -64,6 +64,21 @@ namespace MBS.ui
         {
             DialogResult = DialogResult.Cancel;
             Close();
+        }
+
+        private void label3_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label5_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void PullStatusForm_Load(object sender, EventArgs e)
+        {
+
         }
     }
 }

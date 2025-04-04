@@ -20,8 +20,8 @@ namespace MBS.ui
             {
                 if (Convert.ToBoolean(row.Cells["select"].Value))
                 {
-                    string moduleId = row.Cells["module_id"].Value.ToString();
-                    string moduleTypeId = row.Cells["module_type_id"].Value.ToString();
+                    string moduleId = row.Cells["moduleId"].Value.ToString();
+                    string moduleTypeId = row.Cells["moduleTypeId"].Value.ToString();
                     SelectedModuleIds.Add(moduleId);
 
                     if (ModuleTypeCounts.ContainsKey(moduleTypeId))
@@ -33,13 +33,13 @@ namespace MBS.ui
                         ModuleTypeCounts[moduleTypeId] = 1;
                     }
 
-                    if (row.Cells["carbon_credits"].Value != null)
+                    if (row.Cells["carbonCredits"].Value != null)
                     {
-                        TotalCarbonCredits += Convert.ToDouble(row.Cells["carbon_credits"].Value);
+                        TotalCarbonCredits += Convert.ToDouble(row.Cells["carbonCredits"].Value);
                     }
-                    if (row.Cells["carbon_loads"].Value != null)
+                    if (row.Cells["carbonLoads"].Value != null)
                     {
-                        TotalCarbonLoads += Convert.ToDouble(row.Cells["carbon_loads"].Value);
+                        TotalCarbonLoads += Convert.ToDouble(row.Cells["carbonLoads"].Value);
                     }
                 }
             }
@@ -51,7 +51,7 @@ namespace MBS.ui
         {            
             foreach (DataGridViewRow row in availableModuleTable.Rows)
             {
-                if (SelectedModuleIds.Contains(row.Cells["module_id"].Value.ToString()))
+                if (SelectedModuleIds.Contains(row.Cells["moduleId"].Value.ToString()))
                 {
                     row.Cells["select"].Value = true;
                 }

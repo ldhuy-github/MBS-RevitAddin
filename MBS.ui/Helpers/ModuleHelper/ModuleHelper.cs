@@ -1,4 +1,5 @@
 ﻿using Autodesk.Revit.DB;
+using Newtonsoft.Json;
 
 namespace MBS.ui
 {
@@ -18,60 +19,16 @@ namespace MBS.ui
         /// .
         /// </summary>
         /// <param name="dtgv"></param>
-        public static void PopulateModuleQuantity(DataGridView dtgv, Document doc) // change to PopulateModuleQuantityByCreationGUID below
+        public static void PopulateModuleQuantityByCreationGUID(DataGridView dtgv, Document doc) //, List<ModuleType> moduleTypes)
         {
             // Clear existing rows
             dtgv.Rows.Clear();
 
-            // Dictionary to store unique GetRootID and their instance counts
-            Dictionary<string, int> linkTypeCounts = new Dictionary<string, int>();
+            // ✅ Initialize API access
+            APIMethod apiMethod = new APIMethod();
 
-            // Define the GUID of the shared parameter "Module Type ID"
-            Guid moduleTypeIdGuid = new Guid("e3ff57f7-98ea-430f-9fda-32e9d71196e5"); // -> Set shared parameter's GUID
-
-            // Retrieve all RevitLinkType elements in the document
-            FilteredElementCollector collector = new FilteredElementCollector(doc);
-            ICollection<Element> linkTypes = collector.OfClass(typeof(RevitLinkType)).ToElements();
-
-            // Iterate through each RevitLinkType element
-            foreach (RevitLinkType linkType in linkTypes)
-            {
-                // Retrieve the value of the shared parameter "Module Type ID"
-                Parameter moduleTypeIdParam = linkType.get_Parameter(moduleTypeIdGuid);
-                if (moduleTypeIdParam != null && moduleTypeIdParam.StorageType == StorageType.String)
-                {
-                    string moduleTypeId = moduleTypeIdParam.AsString();
-
-                    // Only consider those with a non-null value
-                    if (!string.IsNullOrEmpty(moduleTypeId))
-                    {
-                        // Count the number of instances of this RevitLinkType
-                        int instanceCount = new FilteredElementCollector(doc)
-                            .OfClass(typeof(RevitLinkInstance))
-                            .Cast<RevitLinkInstance>()
-                            .Count(instance => instance.GetTypeId() == linkType.Id);
-
-                        // Add to dictionary
-                        if (!linkTypeCounts.ContainsKey(moduleTypeId))
-                        {
-                            linkTypeCounts[moduleTypeId] = instanceCount;
-                        }
-                    }
-                }
-            }
-
-            // Populate the DataGridView with the unique GetRootID and instance counts
-            foreach (var entry in linkTypeCounts)
-            {
-                dtgv.Rows.Add(entry.Key, entry.Value);
-            }
-        }
-
-        // test new method to assign Module Type of Linked Models based on their CreationGUID
-        public static void PopulateModuleQuantityByCreationGUID(DataGridView dtgv, Document doc, List<ModuleType> moduleTypes)
-        {
-            // Clear existing rows
-            dtgv.Rows.Clear();
+            // ✅ Fetch module types synchronously from the async API
+            List<ModuleType> moduleTypes = Task.Run(() => apiMethod.GetModuleTypesAsync()).Result;
 
             // Dictionary to store unique CreationGUID and their instance counts
             Dictionary<string, int> linkTypeCounts = new Dictionary<string, int>();
@@ -106,16 +63,6 @@ namespace MBS.ui
                             linkTypeCounts[moduleTypeId] = 1;
                         }
                     }
-
-                    //// Count the number of instances of this RevitLinkInstance
-                    //if (linkTypeCounts.ContainsKey(creationGUID))
-                    //{
-                    //    linkTypeCounts[creationGUID]++;
-                    //}
-                    //else
-                    //{
-                    //    linkTypeCounts[creationGUID] = 1;
-                    //}
                 }
             }
 
@@ -139,7 +86,7 @@ namespace MBS.ui
             {
                 if (Convert.ToBoolean(row.Cells["select"].Value))
                 {
-                    string moduleType = row.Cells["module_type_id"].Value.ToString();
+                    string moduleType = row.Cells["moduleTypeId"].Value.ToString();
                     if (moduleTypeCounts.ContainsKey(moduleType))
                     {
                         moduleTypeCounts[moduleType]++;
@@ -179,8 +126,8 @@ namespace MBS.ui
             {
                 if (Convert.ToBoolean(row.Cells["select"].Value))
                 {
-                    totalCarbonCredits += Convert.ToDouble(row.Cells["carbon_credits"].Value);
-                    totalCarbonLoads += Convert.ToDouble(row.Cells["carbon_loads"].Value);
+                    totalCarbonCredits += Convert.ToDouble(row.Cells["carbonCredits"].Value);
+                    totalCarbonLoads += Convert.ToDouble(row.Cells["carbonLoads"].Value);
                 }
             }
 
@@ -261,19 +208,19 @@ namespace MBS.ui
             foreach (var item in data)
             {
                 availableModuleTable.Rows.Add(
-                    item.module_id,
-                    item.module_type_id,
-                    item.production_year.ToString("yyyy-MM-dd"),
-                    item.production_date.ToString("yyyy-MM-dd"),
+                    item.moduleId,
+                    item.moduleTypeId,
+                    item.productionYear,
+                    item.productionDate.ToString("yyyy-MM-dd"),
                     item.status,
-                    item.location_id,
-                    item.last_update.ToString("yyyy-MM-dd HH:mm:ss"),
-                    item.last_updated_by,
-                    item.installation_date?.ToString("yyyy-MM-dd"),
-                    item.disassembly_date?.ToString("yyyy-MM-dd"),
-                    item.use_period?.ToString("yyyy-MM-dd"),
-                    item.carbon_credits,
-                    item.carbon_loads,
+                    item.locationId,
+                    item.lastUpdateTimestamp.ToString("yyyy-MM-dd HH:mm:ss"),
+                    item.lastUpdatedBy,
+                    item.installationDate?.ToString("yyyy-MM-dd"),
+                    item.disassemblyDate?.ToString("yyyy-MM-dd"),
+                    item.usePeriod?.ToString("yyyy-MM-dd"),
+                    item.carbonCredits,
+                    item.carbonLoads,
                     false // Assuming 'Select' is a checkbox column, initialize it to false
                 );
             }
@@ -315,19 +262,19 @@ namespace MBS.ui
                 if (Convert.ToBoolean(row.Cells["select"].Value))
                 {
                     selectedModuleTable.Rows.Add(
-                        row.Cells["module_id"].Value,
-                        row.Cells["module_type_id"].Value,
-                        row.Cells["production_year"].Value,
-                        row.Cells["production_date"].Value,
+                        row.Cells["moduleId"].Value,
+                        row.Cells["moduleTypeId"].Value,
+                        row.Cells["productionYear"].Value,
+                        row.Cells["productionDate"].Value,
                         row.Cells["status"].Value,
-                        row.Cells["location_id"].Value,
-                        row.Cells["last_update"].Value,
-                        row.Cells["last_updated_by"].Value,
-                        row.Cells["installation_date"].Value,
-                        row.Cells["disassembly_date"].Value,
-                        row.Cells["use_period"].Value,
-                        row.Cells["carbon_credits"].Value,
-                        row.Cells["carbon_loads"].Value
+                        row.Cells["locationId"].Value,
+                        row.Cells["lastUpdateTimestamp"].Value,
+                        row.Cells["lastUpdatedBy"].Value,
+                        row.Cells["installationDate"].Value,
+                        row.Cells["disassemblyDate"].Value,
+                        row.Cells["usePeriod"].Value,
+                        row.Cells["carbonCredits"].Value,
+                        row.Cells["carbonLoads"].Value
                     );
                 }
             }

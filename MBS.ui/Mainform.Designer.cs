@@ -253,7 +253,7 @@
             button2.Name = "button2";
             button2.Size = new Size(200, 25);
             button2.TabIndex = 6;
-            button2.Text = "Confirm";
+            button2.Text = "Confirm - Use";
             button2.UseVisualStyleBackColor = true;
             button2.Click += button2_Click;
             // 
@@ -304,42 +304,42 @@
             availableModuleTable.TabIndex = 4;
             availableModuleTable.CellContentClick += availableModuleTable_CellContentClick;
             // 
-            // module_id
+            // moduleId
             // 
             module_id.AutoSizeMode = DataGridViewAutoSizeColumnMode.DisplayedCells;
             module_id.FillWeight = 20F;
             module_id.HeaderText = "Module ID";
             module_id.MinimumWidth = 10;
-            module_id.Name = "module_id";
+            module_id.Name = "moduleId";
             module_id.ReadOnly = true;
             module_id.Resizable = DataGridViewTriState.False;
             module_id.Width = 80;
             // 
-            // module_type_id
+            // moduleTypeId
             // 
             module_type_id.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
             module_type_id.DividerWidth = 1;
             module_type_id.HeaderText = "Module Type";
-            module_type_id.Name = "module_type_id";
+            module_type_id.Name = "moduleTypeId";
             module_type_id.ReadOnly = true;
             module_type_id.Resizable = DataGridViewTriState.False;
             module_type_id.Width = 95;
             // 
-            // production_year
+            // productionYear
             // 
             production_year.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
             production_year.DividerWidth = 1;
             production_year.HeaderText = "Production Year";
-            production_year.Name = "production_year";
+            production_year.Name = "productionYear";
             production_year.ReadOnly = true;
             production_year.Resizable = DataGridViewTriState.False;
             production_year.Width = 94;
             // 
-            // production_date
+            // productionDate
             // 
             production_date.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
             production_date.HeaderText = "Production Date";
-            production_date.Name = "production_date";
+            production_date.Name = "productionDate";
             production_date.ReadOnly = true;
             production_date.Resizable = DataGridViewTriState.False;
             production_date.Width = 95;
@@ -354,72 +354,72 @@
             status.Resizable = DataGridViewTriState.False;
             status.Width = 94;
             // 
-            // location_id
+            // locationId
             // 
             location_id.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
             location_id.HeaderText = "Location ID";
-            location_id.Name = "location_id";
+            location_id.Name = "locationId";
             location_id.ReadOnly = true;
             location_id.Resizable = DataGridViewTriState.False;
             location_id.Width = 95;
             // 
-            // last_update
+            // lastUpdateTimestamp
             // 
             last_update.HeaderText = "Last Update";
-            last_update.Name = "last_update";
+            last_update.Name = "lastUpdateTimestamp";
             last_update.ReadOnly = true;
             last_update.Resizable = DataGridViewTriState.False;
             // 
-            // last_updated_by
+            // lastUpdatedBy
             // 
             last_updated_by.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
             last_updated_by.HeaderText = "Last Update By";
-            last_updated_by.Name = "last_updated_by";
+            last_updated_by.Name = "lastUpdatedBy";
             last_updated_by.ReadOnly = true;
             last_updated_by.Resizable = DataGridViewTriState.False;
             last_updated_by.Width = 95;
             // 
-            // installation_date
+            // installationDate
             // 
             installation_date.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
             installation_date.HeaderText = "Installation Date";
-            installation_date.Name = "installation_date";
+            installation_date.Name = "installationDate";
             installation_date.ReadOnly = true;
             installation_date.Resizable = DataGridViewTriState.False;
             installation_date.Width = 94;
             // 
-            // disassembly_date
+            // disassemblyDate
             // 
             disassembly_date.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
             disassembly_date.HeaderText = "Disassembly Date";
-            disassembly_date.Name = "disassembly_date";
+            disassembly_date.Name = "disassemblyDate";
             disassembly_date.ReadOnly = true;
             disassembly_date.Resizable = DataGridViewTriState.False;
             disassembly_date.Width = 95;
             // 
-            // use_period
+            // usePeriod
             // 
             use_period.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
             use_period.HeaderText = "Use Period";
-            use_period.Name = "use_period";
+            use_period.Name = "usePeriod";
             use_period.ReadOnly = true;
             use_period.Resizable = DataGridViewTriState.False;
             use_period.Width = 94;
             // 
-            // carbon_credits
+            // carbonCredits
             // 
             carbon_credits.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
             carbon_credits.HeaderText = "Carbon Credits";
-            carbon_credits.Name = "carbon_credits";
+            carbon_credits.Name = "carbonCredits";
             carbon_credits.ReadOnly = true;
             carbon_credits.Resizable = DataGridViewTriState.False;
             carbon_credits.Width = 95;
             // 
-            // carbon_loads
+            // carbonLoads
             // 
             carbon_loads.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
             carbon_loads.HeaderText = "Carbon Loads";
-            carbon_loads.Name = "carbon_loads";
+            carbon_loads.Name = "carbonLoads";
             carbon_loads.ReadOnly = true;
             carbon_loads.Resizable = DataGridViewTriState.False;
             carbon_loads.Width = 94;
@@ -710,7 +710,7 @@
             button3.Name = "button3";
             button3.Size = new Size(200, 25);
             button3.TabIndex = 8;
-            button3.Text = "Confirm";
+            button3.Text = "Confirm - End";
             button3.UseVisualStyleBackColor = true;
             button3.Click += button3_Click;
             // 

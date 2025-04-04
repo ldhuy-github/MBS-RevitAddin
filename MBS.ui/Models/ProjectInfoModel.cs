@@ -11,9 +11,9 @@ namespace MBS.ui
         //Project Information properties 
         public string CreationGUID { get; set; }
         public string ProjectStatus { get; set; }
-        public string ProjectNumber { get; set; }
+        public string ProjectID { get; set; }
         public string ProjectName { get; set; }
-        public string ProjectAddress { get; set; }
+        public string LocationID { get; set; }
         public string ProjectStartDate { get; set; }
         public double TotalCarbonCredits { get; set; }
         public double TotalCarbonLoads { get; set; }

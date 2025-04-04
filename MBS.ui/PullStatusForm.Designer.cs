@@ -114,9 +114,10 @@
             label3.AutoSize = true;
             label3.Location = new Point(10, 73);
             label3.Name = "label3";
-            label3.Size = new Size(94, 15);
+            label3.Size = new Size(61, 15);
             label3.TabIndex = 6;
-            label3.Text = "Project Number:";
+            label3.Text = "Project ID:";
+            label3.Click += label3_Click;
             // 
             // textBox4
             // 
@@ -148,9 +149,10 @@
             label5.AutoSize = true;
             label5.Location = new Point(10, 131);
             label5.Name = "label5";
-            label5.Size = new Size(92, 15);
+            label5.Size = new Size(106, 15);
             label5.TabIndex = 10;
-            label5.Text = "Project Address:";
+            label5.Text = "Project Address ID:";
+            label5.Click += label5_Click;
             // 
             // textBox6
             // 
@@ -195,6 +197,7 @@
             MinimumSize = new Size(600, 275);
             Name = "PullStatusForm";
             Text = "Pull Project Status";
+            Load += PullStatusForm_Load;
             ResumeLayout(false);
             PerformLayout();
         }
