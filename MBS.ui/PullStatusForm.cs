@@ -29,7 +29,7 @@ namespace MBS.ui
             textBox6.Text = projectInfo.ProjectStartDate;
 
             // Enable or disable text boxes based on the parameter
-            textBox3.Enabled = enableTextBoxes;
+            //textBox3.Enabled = enableTextBoxes;
             textBox4.Enabled = enableTextBoxes;
             textBox5.Enabled = enableTextBoxes;
             textBox6.Enabled = enableTextBoxes;
@@ -77,6 +77,16 @@ namespace MBS.ui
         }
 
         private void PullStatusForm_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private void textBox6_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void textBox3_TextChanged(object sender, EventArgs e)
         {
 
         }

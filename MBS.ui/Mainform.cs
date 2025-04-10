@@ -1,4 +1,5 @@
-﻿using Autodesk.Revit.DB;
+﻿using System.Text.Json;
+using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using TaskDialog = Autodesk.Revit.UI.TaskDialog;
 
@@ -14,13 +15,16 @@ namespace MBS.ui
         //private Transaction _transaction;
         private ProjectInfoModel _projectInfoModel;
 
+        // ✅ Initialize API access
+        APIMethod apiMethod = new APIMethod();
+
         public Mainform(ExternalCommandData commandData, ProjectInfoModel projectInfoModel)
         {
             InitializeComponent();
             _commandData = commandData; // Store the ExternalCommandData
             _doc = commandData.Application.ActiveUIDocument.Document;
             _projectInfoModel = projectInfoModel;
-            
+
             LoadInitialData();
 
             // New and End Project panel
@@ -33,7 +37,7 @@ namespace MBS.ui
 
             // Populate moduleQuantity DataGridView with RevitLinkType data
             ModuleHelper.PopulateModuleQuantityByCreationGUID(moduleQuantity, _doc);
-            
+
             // Check and update the check cells
             ModuleHelper.CheckAndUpdateCells(moduleQuantity);
 
@@ -55,7 +59,7 @@ namespace MBS.ui
         #region Refresh data function and trigger event
         private async void LoadData()
         {
-            _fetchedData = await ModuleHelper.LoadData(availableModuleTable, moduleQuantity, progressBar1);
+            _fetchedData = await ModuleHelper.LoadData(availableModuleTable, moduleQuantity, progressBar1, lblLastLoadTime);
         }
         private void loadButton_Click(object sender, EventArgs e)
         {
@@ -162,21 +166,7 @@ namespace MBS.ui
         }
 
         #region New and End Project tabs, switching tab buttons code
-        private void button2_Click(object sender, EventArgs e) /// Confirm button for New Project
-        {
-            
-            // Call the POST API method here
-            // Example: PostSelectedModulesToAPI();
-
-            // Switch to tabPage2 (Selected and Assigned Modules)
-            allowTabSwitch = true;
-            tabControl1.SelectedTab = tabPage2;
-            allowTabSwitch = false;
-
-            // Disable the backButton
-            backButton.Enabled = false;
-            
-        }
+        
 
         private void TabControl2_Selecting(object sender, TabControlCancelEventArgs e)
         {
@@ -211,13 +201,91 @@ namespace MBS.ui
         }
         #endregion
 
-        #region New and End Project panel -> Confirm button logic
-        private void button3_Click(object sender, EventArgs e) // Confirm button event handler
+        #region Module-Use and End-Module-Use panel -> Confirm button logic
+        private async void confirmUse_Click(object sender, EventArgs e) /// Confirm button for New Project
         {
-            
+
             // Call the POST API method here
             // Example: PostSelectedModulesToAPI();
+
+            List<string> selectedModuleIds = new List<string>();
+
+            // Gather selected module IDs
+            foreach (DataGridViewRow row in availableModuleTable.Rows)
+            {
+                if (Convert.ToBoolean(row.Cells["select"].Value) == true)
+                {
+                    string moduleId = row.Cells["moduleId"].Value?.ToString();
+                    if (!string.IsNullOrEmpty(moduleId))
+                    {
+                        selectedModuleIds.Add(moduleId);
+
+                        selectedModuleTable.Rows.Add(
+                            row.Cells["moduleId"].Value
+                        );
+                    }
+                }
+            }
+            if (selectedModuleIds.Count == 0) // fix this later. to check if the selection is not ok
+            {
+                MessageBox.Show("No modules selected.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             
+            // Call the async method to POST to API
+            bool success = await APIMethod.ModuleUseAsync(selectedModuleIds, _projectInfoModel);
+
+            if (success)
+            {
+                MessageBox.Show(
+                    "Selected modules have been successfully assigned to the project.",
+                    "Success",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information
+                );
+                this.Close();
+            }
+            else
+            {
+                MessageBox.Show(
+                    "Failed to assign selected modules to the project.",
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
+            }
+
+
+
+
+
+            #region might use later
+            // Switch to tabPage2 (Selected and Assigned Modules)
+            //allowTabSwitch = true;
+            //tabControl1.SelectedTab = tabPage2;
+            //allowTabSwitch = false;
+
+            //// Disable the backButton
+            //backButton.Enabled = false;
+            #endregion
+
+
+        }
+
+        private async void confirmEnd_Click(object sender, EventArgs e) // Confirm button event handler
+        {
+            // Set project end date to today
+            _projectInfoModel.ProjectEndDate = DateTime.Today.ToString("yyyy-MM-dd");
+
+            // Call the API
+            bool success = await APIMethod.ModuleUseEndAsync(_projectInfoModel);
+
+            if (success)
+            {
+                MessageBox.Show("Project use ended successfully. You may now reuse these modules.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                this.Close(); // Optionally close the form or refresh UI
+            }
         }
         #endregion
 
@@ -285,5 +353,6 @@ namespace MBS.ui
 
             applyButton.Enabled = false; // Disable the Apply button after saving
         }
+
     }
 }

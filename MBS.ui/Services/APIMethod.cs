@@ -113,7 +113,7 @@ namespace MBS.ui
             {
                 using (HttpClient client = new HttpClient())
                 {
-                    HttpResponseMessage response = await client.GetAsync("http://localhost:8080/revit/module-by-status?status=AVAILABLE");
+                    HttpResponseMessage response = await client.GetAsync("http://localhost:8080/revit/get-available-modules");
                     response.EnsureSuccessStatusCode();
                     string data = await response.Content.ReadAsStringAsync();
 
@@ -139,56 +139,151 @@ namespace MBS.ui
 
         #endregion
 
-        #region POST /revit/module-use
-        private static readonly HttpClient client = new HttpClient();
-
-        public static async Task<bool> PostModuleUseAsync(List<string> module_id, DateTime installation_date, string location_id)
+        #region POST /revit/project-new
+        public async Task<bool> CreateNewProjectAsync(ProjectInfoModel project)
         {
-            var postData = new PostModuleUse
-            {
-                module_id = module_id,
-                installation_date = installation_date,
-                location_id = location_id
-            };
-
-            //var json = JsonSerializer.Serialize(postData);
-            //var content = new StringContent(json, Encoding.UTF8, "application/json");
-
             try
             {
-                //var response = await client.PostAsync("http://localhost:8000/bim/module-use/", content);
-                return true;
+                var body = new
+                {
+                    creationGuid = project.CreationGUID,
+                    projectName = project.ProjectName,
+                    locationId = project.LocationID
+                };
+
+                var json = JsonConvert.SerializeObject(body);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                HttpResponseMessage response = await client.PostAsync("http://localhost:8080/revit/create-project", content);
+
+                string responseContent = await response.Content.ReadAsStringAsync(); // ← log this
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    System.Windows.Forms.MessageBox.Show($"API Error: {response.StatusCode}\n\n{responseContent}", "API Response");
+                }
+
+                return response.IsSuccessStatusCode;
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                Console.WriteLine(e.Message);
+                System.Windows.Forms.MessageBox.Show($"Exception: {ex.Message}", "Exception Thrown");
+                return false;
+            }
+        }
+
+
+        // PATCH /revit/update-project
+        public async Task<bool> UpdateProjectAsync(string creationGuid, ProjectInfoModel project)
+        {
+            try
+            {
+                // Ensure the creationGuid is included in the body
+                project.CreationGUID = creationGuid;
+
+                var json = JsonConvert.SerializeObject(project);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+                // Use the correct PATCH endpoint
+                HttpResponseMessage response = await client.PatchAsync("http://localhost:8080/revit/update-project", content);
+                return response.IsSuccessStatusCode;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        #endregion
+
+        #region PATCH /revit/module-use
+        private static readonly HttpClient client = new HttpClient();
+
+        public static async Task<bool> ModuleUseAsync(
+            List<string> selectedModuleIds,
+            ProjectInfoModel projectInfoModel)
+        {
+            if (selectedModuleIds == null || selectedModuleIds.Count == 0)
+            {
+                MessageBox.Show("No modules selected.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
 
+            var payload = new
+            {
+                selectedModuleIds = selectedModuleIds,
+                projectId = projectInfoModel.ProjectID,
+                installationDate = projectInfoModel.ProjectStartDate.ToString()
+            };
+
+            var json = JsonConvert.SerializeObject(payload);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+            try
+            {
+                var response = await client.PatchAsync("http://localhost:8080/revit/module-use", content);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    MessageBox.Show("Modules successfully marked as IN_USE.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return true;
+                }
+                else
+                {
+                    var errorMsg = await response.Content.ReadAsStringAsync();
+                    MessageBox.Show($"API Error: {response.StatusCode}\n{errorMsg}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return false;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Connection error: {ex.Message}", "API Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
         }
         #endregion
 
         #region POST /revit/module-end
-        //public static async Task<bool> PostModuleEndAsync(List<string> moduleId, DateTime end_date)
-        //{
-        //    var postData = new PostModuleEnd
-        //    {
-        //        moduleId = moduleId,
-        //        end_date = end_date
-        //    };
-        //    var json = JsonSerializer.Serialize(postData);
-        //    var content = new StringContent(json, Encoding.UTF8, "application/json");
-        //    try
-        //    {
-        //        var response = await client.PostAsync("http://localhost:8000/bim/module-end/", content);
-        //        return true;
-        //    }
-        //    catch (Exception e)
-        //    {
-        //        Console.WriteLine(e.Message);
-        //        return false;
-        //    }
-        //}
+        public static async Task<bool> ModuleUseEndAsync(ProjectInfoModel projectInfoModel)
+        {
+            if (string.IsNullOrEmpty(projectInfoModel.ProjectID) || projectInfoModel.ProjectEndDate == null)
+            {
+                MessageBox.Show("Project ID or End Date is missing.", "Input Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+
+            var payload = new
+            {
+                projectId = projectInfoModel.ProjectID,
+                projectEndDate = projectInfoModel.ProjectEndDate.ToString()
+            };
+
+            var json = JsonConvert.SerializeObject(payload);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+            try
+            {
+                var response = await client.PatchAsync("http://localhost:8080/revit/module-use-end", content);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    string responseMessage = await response.Content.ReadAsStringAsync();
+                    MessageBox.Show($"Module use ended successfully:\n{responseMessage}", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return true;
+                }
+                else
+                {
+                    var errorMsg = await response.Content.ReadAsStringAsync();
+                    MessageBox.Show($"API Error: {response.StatusCode}\n{errorMsg}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return false;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Connection error: {ex.Message}", "API Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+        }
         #endregion
     }
 }

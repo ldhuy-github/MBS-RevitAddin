@@ -210,37 +210,49 @@ namespace MBS.ui
                 availableModuleTable.Rows.Add(
                     item.moduleId,
                     item.moduleTypeId,
-                    item.productionYear,
+                    
                     item.productionDate.ToString("yyyy-MM-dd"),
                     item.status,
                     item.locationId,
-                    item.lastUpdateTimestamp.ToString("yyyy-MM-dd HH:mm:ss"),
-                    item.lastUpdatedBy,
-                    item.installationDate?.ToString("yyyy-MM-dd"),
-                    item.disassemblyDate?.ToString("yyyy-MM-dd"),
-                    item.usePeriod?.ToString("yyyy-MM-dd"),
+                    item.useCycle,
+
+                    
+
+
                     item.carbonCredits,
                     item.carbonLoads,
+                    item.carbonProductionLast,
+                    item.carbonDisposalLast,
                     false // Assuming 'Select' is a checkbox column, initialize it to false
                 );
             }
         }
 
-        public static async Task<List<AvailableModule>> LoadData(DataGridView availableModuleTable, DataGridView moduleQuantity, ProgressBar progressBar)
+        public static async Task<List<AvailableModule>> LoadData(
+            DataGridView availableModuleTable, 
+            DataGridView moduleQuantity, 
+            ProgressBar progressBar,
+            Label timestampLabel)
         {
             try
             {
                 progressBar.Visible = true; // Show the ProgressBar
+                timestampLabel.Text = "";   // Clear timestamp while loading
+
                 APIMethod apiMethod = new APIMethod();
                 List<AvailableModule> fetchedData = await apiMethod.GetAvailableModuleAsync();
                 LoadDataIntoGrid(availableModuleTable, fetchedData);
                 UpdateModuleTypeCount(availableModuleTable, moduleQuantity); // Update the selected column
                 ResetCheckColumn(moduleQuantity); // Reset the Check column
+
+                // ✅ Update timestamp after loading is successful
+                timestampLabel.Text = $"Last loaded: {DateTime.Now:yyyy-MM-dd HH:mm:ss}";
                 return fetchedData;
             }
             catch
             {
                 MessageBox.Show("Error fetching data", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                timestampLabel.Text = "Last load failed";
                 return null;
             }
             finally
@@ -264,17 +276,19 @@ namespace MBS.ui
                     selectedModuleTable.Rows.Add(
                         row.Cells["moduleId"].Value,
                         row.Cells["moduleTypeId"].Value,
-                        row.Cells["productionYear"].Value,
+                        //row.Cells["productionYear"].Value,
                         row.Cells["productionDate"].Value,
                         row.Cells["status"].Value,
                         row.Cells["locationId"].Value,
-                        row.Cells["lastUpdateTimestamp"].Value,
-                        row.Cells["lastUpdatedBy"].Value,
-                        row.Cells["installationDate"].Value,
-                        row.Cells["disassemblyDate"].Value,
-                        row.Cells["usePeriod"].Value,
+                        //row.Cells["lastUpdateTimestamp"].Value,
+                        //row.Cells["lastUpdatedBy"].Value,
+                        //row.Cells["installationDate"].Value,
+                        //row.Cells["disassemblyDate"].Value,
+                        row.Cells["useCycle"].Value,
                         row.Cells["carbonCredits"].Value,
-                        row.Cells["carbonLoads"].Value
+                        row.Cells["carbonLoads"].Value,
+                        row.Cells["carbon_production_last"].Value,
+                        row.Cells["carbon_disposal_last"].Value
                     );
                 }
             }

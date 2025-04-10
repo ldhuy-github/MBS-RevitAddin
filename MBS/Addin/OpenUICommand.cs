@@ -36,7 +36,8 @@ namespace MBS
             bool hasFetchedData = false;
 
             #region Might use later
-            projectInfoModel.ProjectStatus = projectInfo.get_Parameter(BuiltInParameter.PROJECT_STATUS).AsString();
+            projectInfoModel.CreationGUID = creationGuid;
+            //projectInfoModel.ProjectStatus = projectInfo.get_Parameter(BuiltInParameter.PROJECT_STATUS).AsString();
             projectInfoModel.ProjectID = projectInfo.get_Parameter(BuiltInParameter.PROJECT_NUMBER).AsString();
             projectInfoModel.ProjectName = projectInfo.get_Parameter(BuiltInParameter.PROJECT_NAME).AsString();
             projectInfoModel.LocationID = projectInfo.get_Parameter(BuiltInParameter.PROJECT_ADDRESS).AsString();
@@ -55,6 +56,7 @@ namespace MBS
                 }
                 else
                 {
+                    projectInfoModel.ProjectStatus = "NOT_EXISTED";
                     MessageBox.Show("Project's CreationGUID has not existed in the database.", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
             }
@@ -68,39 +70,68 @@ namespace MBS
                 MessageBox.Show($"An unexpected error occurred: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
 
-            // ✅ Show PullStatusForm based on whether fetchedData exists
-            using (PullStatusForm form = hasFetchedData
-                ? new PullStatusForm(creationGuid, projectInfoModel, false)
-                : new PullStatusForm(creationGuid, projectInfoModel, true))
+            // 🔁 Repeat PullStatusForm if user needs to fix input for a failed POST
+            bool formConfirmed = false;
+
+            while (!formConfirmed)
             {
-                if (form.ShowDialog() != DialogResult.OK)
+                using (PullStatusForm form = new PullStatusForm(creationGuid, projectInfoModel, !hasFetchedData))
                 {
-                    return Result.Cancelled; // Stop execution if PullStatusForm is canceled
-                }
-
-                // Update projectInfoModel with the values from the form
-                try
-                {
-                    using (Transaction trans = new Transaction(doc, "Set Project Info"))
+                    if (form.ShowDialog() != DialogResult.OK)
                     {
-                        trans.Start();
-
-                        projectInfo.get_Parameter(BuiltInParameter.PROJECT_STATUS).Set(projectInfoModel.ProjectStatus);
-                        projectInfo.get_Parameter(BuiltInParameter.PROJECT_NUMBER).Set(projectInfoModel.ProjectID);
-                        projectInfo.get_Parameter(BuiltInParameter.PROJECT_NAME).Set(projectInfoModel.ProjectName);
-                        projectInfo.get_Parameter(BuiltInParameter.PROJECT_ADDRESS).Set(projectInfoModel.LocationID);
-                        projectInfo.get_Parameter(BuiltInParameter.PROJECT_ISSUE_DATE).Set(projectInfoModel.ProjectStartDate);
-                        trans.Commit();
+                        return Result.Cancelled; // ❌ User canceled the dialog
                     }
-                    TaskDialog.Show("Success", "Project information parameters updated successfully!");
-                }
-                catch (Exception ex)
-                {
-                    TaskDialog.Show("Error", $"An error occurred: {ex.Message}");
-                    return Result.Failed;
+
+                    
+
+                    // ⛏ If project did not exist, try to POST it
+                    if (!hasFetchedData)
+                    {
+                        try
+                        {
+                            var postResult = Task.Run(() => apiMethod.CreateNewProjectAsync(projectInfoModel)).Result;
+
+                            if (!postResult)
+                            {
+                                MessageBox.Show("❗ Failed to create new project record.\nPlease check the values and try again.",
+                                    "API Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                                continue; // 🔁 Show form again
+                            }
+
+                            hasFetchedData = true; // ✅ Successfully created
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show($"❗ Error during API call: {ex.Message}", "API Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                            continue; // 🔁 Show form again
+                        }
+                    }
+
+                    formConfirmed = true; // ✅ Exit loop after success or if project already existed
                 }
             }
-            
+
+            // Update projectInfoModel with the values from the form
+            try
+            {
+                using (Transaction trans = new Transaction(doc, "Set Project Info"))
+                {
+                    trans.Start();
+
+                    projectInfo.get_Parameter(BuiltInParameter.PROJECT_STATUS).Set(projectInfoModel.ProjectStatus);
+                    projectInfo.get_Parameter(BuiltInParameter.PROJECT_NUMBER).Set(projectInfoModel.ProjectID);
+                    projectInfo.get_Parameter(BuiltInParameter.PROJECT_NAME).Set(projectInfoModel.ProjectName);
+                    projectInfo.get_Parameter(BuiltInParameter.PROJECT_ADDRESS).Set(projectInfoModel.LocationID);
+                    projectInfo.get_Parameter(BuiltInParameter.PROJECT_ISSUE_DATE).Set(projectInfoModel.ProjectStartDate);
+                    trans.Commit();
+                }
+                TaskDialog.Show("Success", "Project information parameters updated successfully!");
+            }
+            catch (Exception ex)
+            {
+                TaskDialog.Show("Error", $"An error occurred: {ex.Message}");
+                return Result.Failed;
+            }
             #region Open the Mainform dialog
             using (System.Windows.Forms.Form form = new Mainform(commandData, projectInfoModel))
             {

@@ -104,8 +104,10 @@
             // textBox3
             // 
             textBox3.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            textBox3.BackColor = SystemColors.Control;
             textBox3.Location = new Point(181, 70);
             textBox3.Name = "textBox3";
+            textBox3.ReadOnly = true;
             textBox3.Size = new Size(374, 23);
             textBox3.TabIndex = 7;
             // 
@@ -161,6 +163,7 @@
             textBox6.Name = "textBox6";
             textBox6.Size = new Size(374, 23);
             textBox6.TabIndex = 13;
+            textBox6.TextChanged += textBox6_TextChanged;
             // 
             // label6
             // 
