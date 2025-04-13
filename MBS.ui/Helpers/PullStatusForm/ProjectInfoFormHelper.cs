@@ -2,7 +2,7 @@
 
 namespace MBS.ui.Helpers.PullStatusForm
 {
-    public static class PullStatusFormHelper
+    public static class ProjectInfoFormHelper
     {
         public static bool ValidateStartDate(TextBox textBox)
         {
@@ -49,5 +49,8 @@ namespace MBS.ui.Helpers.PullStatusForm
             }
             return true;
         }
+
+        
+
     }
 }

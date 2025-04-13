@@ -1,6 +1,6 @@
 ﻿namespace MBS.ui
 {
-    partial class PullStatusForm
+    partial class ProjectInformationForm
     {
         /// <summary>
         /// Required designer variable.
@@ -40,13 +40,11 @@
             label4 = new Label();
             textBox5 = new TextBox();
             label5 = new Label();
-            textBox6 = new TextBox();
-            label6 = new Label();
             SuspendLayout();
             // 
             // button1
             // 
-            button1.Location = new Point(472, 199);
+            button1.Location = new Point(472, 174);
             button1.Name = "button1";
             button1.Size = new Size(100, 25);
             button1.TabIndex = 0;
@@ -56,7 +54,7 @@
             // 
             // button2
             // 
-            button2.Location = new Point(366, 199);
+            button2.Location = new Point(366, 174);
             button2.Name = "button2";
             button2.Size = new Size(100, 25);
             button2.TabIndex = 1;
@@ -110,6 +108,7 @@
             textBox3.ReadOnly = true;
             textBox3.Size = new Size(374, 23);
             textBox3.TabIndex = 7;
+            textBox3.Text = "  ";
             // 
             // label3
             // 
@@ -141,6 +140,7 @@
             // textBox5
             // 
             textBox5.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            textBox5.ForeColor = Color.Gray;
             textBox5.Location = new Point(181, 128);
             textBox5.Name = "textBox5";
             textBox5.Size = new Size(374, 23);
@@ -151,37 +151,17 @@
             label5.AutoSize = true;
             label5.Location = new Point(10, 131);
             label5.Name = "label5";
-            label5.Size = new Size(106, 15);
+            label5.Size = new Size(70, 15);
             label5.TabIndex = 10;
-            label5.Text = "Project Address ID:";
+            label5.Text = "Location ID:";
             label5.Click += label5_Click;
             // 
-            // textBox6
-            // 
-            textBox6.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            textBox6.Location = new Point(181, 157);
-            textBox6.Name = "textBox6";
-            textBox6.Size = new Size(374, 23);
-            textBox6.TabIndex = 13;
-            textBox6.TextChanged += textBox6_TextChanged;
-            // 
-            // label6
-            // 
-            label6.AutoSize = true;
-            label6.Location = new Point(10, 160);
-            label6.Name = "label6";
-            label6.Size = new Size(154, 15);
-            label6.TabIndex = 12;
-            label6.Text = "Start Date/ Installation Date:";
-            // 
-            // PullStatusForm
+            // ProjectInformationForm
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(584, 236);
+            ClientSize = new Size(584, 211);
             ControlBox = false;
-            Controls.Add(textBox6);
-            Controls.Add(label6);
             Controls.Add(textBox5);
             Controls.Add(label5);
             Controls.Add(textBox4);
@@ -195,11 +175,11 @@
             Controls.Add(button2);
             Controls.Add(button1);
             MaximizeBox = false;
-            MaximumSize = new Size(1200, 275);
+            MaximumSize = new Size(1200, 250);
             MinimizeBox = false;
-            MinimumSize = new Size(600, 275);
-            Name = "PullStatusForm";
-            Text = "Pull Project Status";
+            MinimumSize = new Size(600, 250);
+            Name = "ProjectInformationForm";
+            Text = "Project Information from Database";
             Load += PullStatusForm_Load;
             ResumeLayout(false);
             PerformLayout();
@@ -219,7 +199,5 @@
         private Label label4;
         private TextBox textBox5;
         private Label label5;
-        private TextBox textBox6;
-        private Label label6;
     }
 }

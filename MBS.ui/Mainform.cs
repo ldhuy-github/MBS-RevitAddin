@@ -11,8 +11,6 @@ namespace MBS.ui
         private static List<AvailableModule> _fetchedData; // Make _fetchedData static to persist across instances
         private Document _doc;
         private ExternalCommandData _commandData; // Store the ExternalCommandData
-        //private string _creationGuid; // Store the CreationGUID
-        //private Transaction _transaction;
         private ProjectInfoModel _projectInfoModel;
 
         // ✅ Initialize API access
@@ -100,11 +98,19 @@ namespace MBS.ui
 
         private void Mainform_Load(object sender, EventArgs e)
         {
+            // Restore data grid if available
             if (_fetchedData != null)
             {
-                LoadDataIntoGrid(_fetchedData); // Reload data when the form is loaded
+                LoadDataIntoGrid(_fetchedData);
             }
+
+            // Restore timestamp label
+            string lastTimestamp = ModuleHelper.GetLastLoadedTimestamp();
+            lblLastLoadTime.Text = string.IsNullOrEmpty(lastTimestamp)
+                ? "Last loaded: --"
+                : $"Last loaded: {lastTimestamp}";
         }
+
 
         private void tabPage1_Click(object sender, EventArgs e)
         {
@@ -166,7 +172,7 @@ namespace MBS.ui
         }
 
         #region New and End Project tabs, switching tab buttons code
-        
+
 
         private void TabControl2_Selecting(object sender, TabControlCancelEventArgs e)
         {
@@ -232,7 +238,7 @@ namespace MBS.ui
                 return;
             }
 
-            
+
             // Call the async method to POST to API
             bool success = await APIMethod.ModuleUseAsync(selectedModuleIds, _projectInfoModel);
 
@@ -289,48 +295,6 @@ namespace MBS.ui
         }
         #endregion
 
-        private void dataGridView1_CellContentClick_2(object sender, DataGridViewCellEventArgs e)
-        {
-
-        }
-
-        private void tableLayoutPanel1_Paint(object sender, PaintEventArgs e)
-        {
-
-        }
-
-
-        private void label2_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void textBox2_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-
-        private void button5_Click(object sender, EventArgs e)
-        {
-
-        }
-
-
-        private void progressBar1_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void label3_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void dataGridView1_CellContentClick_1(object sender, DataGridViewCellEventArgs e)
-        {
-
-        }
 
         private void button7_Click(object sender, EventArgs e) // OK button
         {
@@ -354,5 +318,9 @@ namespace MBS.ui
             applyButton.Enabled = false; // Disable the Apply button after saving
         }
 
+        private void projectInfoTable_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+
+        }
     }
 }

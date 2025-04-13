@@ -28,11 +28,11 @@
         /// </summary>
         private void InitializeComponent()
         {
-            DataGridViewCellStyle dataGridViewCellStyle6 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle8 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle7 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle9 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle10 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle4 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle5 = new DataGridViewCellStyle();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Mainform));
             button1 = new Button();
             moduleQuantity = new DataGridView();
@@ -82,11 +82,11 @@
             button4 = new Button();
             confirmEnd = new Button();
             panel3 = new Panel();
-            lblLastLoadTime = new Label();
             progressBar1 = new ProgressBar();
             loadButton = new Button();
             backButton = new Button();
             nextButton = new Button();
+            lblLastLoadTime = new Label();
             applyButton = new Button();
             button6 = new Button();
             button7 = new Button();
@@ -127,8 +127,8 @@
             // 
             moduleQuantity.AllowUserToAddRows = false;
             moduleQuantity.AllowUserToDeleteRows = false;
-            dataGridViewCellStyle6.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            moduleQuantity.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle6;
+            dataGridViewCellStyle1.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            moduleQuantity.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
             moduleQuantity.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             moduleQuantity.BorderStyle = BorderStyle.Fixed3D;
             moduleQuantity.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
@@ -138,13 +138,13 @@
             moduleQuantity.Margin = new Padding(3, 4, 3, 4);
             moduleQuantity.Name = "moduleQuantity";
             moduleQuantity.ReadOnly = true;
-            dataGridViewCellStyle8.BackColor = SystemColors.Control;
-            dataGridViewCellStyle8.Font = new Font("Segoe UI", 9F);
-            dataGridViewCellStyle8.ForeColor = SystemColors.WindowText;
-            dataGridViewCellStyle8.SelectionBackColor = SystemColors.Highlight;
-            dataGridViewCellStyle8.SelectionForeColor = SystemColors.HighlightText;
-            dataGridViewCellStyle8.WrapMode = DataGridViewTriState.True;
-            moduleQuantity.RowHeadersDefaultCellStyle = dataGridViewCellStyle8;
+            dataGridViewCellStyle3.BackColor = SystemColors.Control;
+            dataGridViewCellStyle3.Font = new Font("Segoe UI", 9F);
+            dataGridViewCellStyle3.ForeColor = SystemColors.WindowText;
+            dataGridViewCellStyle3.SelectionBackColor = SystemColors.Highlight;
+            dataGridViewCellStyle3.SelectionForeColor = SystemColors.HighlightText;
+            dataGridViewCellStyle3.WrapMode = DataGridViewTriState.True;
+            moduleQuantity.RowHeadersDefaultCellStyle = dataGridViewCellStyle3;
             moduleQuantity.RowTemplate.Height = 23;
             moduleQuantity.Size = new Size(639, 242);
             moduleQuantity.TabIndex = 3;
@@ -153,8 +153,8 @@
             // moduleType
             // 
             moduleType.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            dataGridViewCellStyle7.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            moduleType.DefaultCellStyle = dataGridViewCellStyle7;
+            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            moduleType.DefaultCellStyle = dataGridViewCellStyle2;
             moduleType.DividerWidth = 1;
             moduleType.HeaderText = "Module Type";
             moduleType.MinimumWidth = 10;
@@ -226,7 +226,7 @@
             projectInfoTable.RowTemplate.Resizable = DataGridViewTriState.False;
             projectInfoTable.Size = new Size(654, 160);
             projectInfoTable.TabIndex = 7;
-            projectInfoTable.CellContentClick += dataGridView1_CellContentClick_1;
+            projectInfoTable.CellContentClick += projectInfoTable_CellContentClick;
             // 
             // confirmUse
             // 
@@ -270,8 +270,8 @@
             availableModuleTable.AllowUserToDeleteRows = false;
             availableModuleTable.AllowUserToResizeColumns = false;
             availableModuleTable.AllowUserToResizeRows = false;
-            dataGridViewCellStyle9.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            availableModuleTable.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle9;
+            dataGridViewCellStyle4.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            availableModuleTable.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle4;
             availableModuleTable.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             availableModuleTable.BorderStyle = BorderStyle.Fixed3D;
             availableModuleTable.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
@@ -402,8 +402,8 @@
             selectedModuleTable.AllowUserToDeleteRows = false;
             selectedModuleTable.AllowUserToResizeColumns = false;
             selectedModuleTable.AllowUserToResizeRows = false;
-            dataGridViewCellStyle10.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            selectedModuleTable.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle10;
+            dataGridViewCellStyle5.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            selectedModuleTable.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle5;
             selectedModuleTable.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             selectedModuleTable.BorderStyle = BorderStyle.Fixed3D;
             selectedModuleTable.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
@@ -642,37 +642,27 @@
             // panel3
             // 
             panel3.BackColor = SystemColors.ButtonHighlight;
-            panel3.Controls.Add(lblLastLoadTime);
             panel3.Controls.Add(progressBar1);
             panel3.Controls.Add(loadButton);
             panel3.Controls.Add(backButton);
             panel3.Controls.Add(nextButton);
             panel3.Controls.Add(tabControl1);
+            panel3.Controls.Add(lblLastLoadTime);
             panel3.Location = new Point(7, 310);
             panel3.Name = "panel3";
             panel3.Padding = new Padding(10);
             panel3.Size = new Size(1400, 350);
             panel3.TabIndex = 11;
             // 
-            // lblLastLoadTime
-            // 
-            lblLastLoadTime.AutoSize = true;
-            lblLastLoadTime.Location = new Point(10, 316);
-            lblLastLoadTime.Name = "lblLastLoadTime";
-            lblLastLoadTime.Size = new Size(70, 15);
-            lblLastLoadTime.TabIndex = 12;
-            lblLastLoadTime.Text = "Last loaded:";
-            // 
             // progressBar1
             // 
-            progressBar1.Location = new Point(10, 333);
+            progressBar1.Location = new Point(10, 336);
             progressBar1.MarqueeAnimationSpeed = 30;
             progressBar1.Name = "progressBar1";
             progressBar1.Size = new Size(200, 10);
             progressBar1.Style = ProgressBarStyle.Marquee;
             progressBar1.TabIndex = 11;
             progressBar1.Visible = false;
-            progressBar1.Click += progressBar1_Click;
             // 
             // loadButton
             // 
@@ -703,6 +693,15 @@
             nextButton.Text = "Next";
             nextButton.UseVisualStyleBackColor = true;
             nextButton.Click += nextButton_Click;
+            // 
+            // lblLastLoadTime
+            // 
+            lblLastLoadTime.AutoSize = true;
+            lblLastLoadTime.Location = new Point(10, 315);
+            lblLastLoadTime.Name = "lblLastLoadTime";
+            lblLastLoadTime.Size = new Size(70, 15);
+            lblLastLoadTime.TabIndex = 12;
+            lblLastLoadTime.Text = "Last loaded:";
             // 
             // applyButton
             // 

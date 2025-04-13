@@ -33,83 +33,19 @@ namespace MBS
             // Create a new ProjectInfoModel instance
             string creationGuid = doc.CreationGUID.ToString();
             ProjectInfoModel projectInfoModel = new ProjectInfoModel();
-            bool hasFetchedData = false;
+            bool hasFetchedData = false;            
+            projectInfoModel.CreationGUID = doc.CreationGUID.ToString();
+            //TaskDialog.Show("Success", string.Format("Project GUID: {0}", projectInfoModel.CreationGUID));
 
-            #region Might use later
-            projectInfoModel.CreationGUID = creationGuid;
-            //projectInfoModel.ProjectStatus = projectInfo.get_Parameter(BuiltInParameter.PROJECT_STATUS).AsString();
-            projectInfoModel.ProjectID = projectInfo.get_Parameter(BuiltInParameter.PROJECT_NUMBER).AsString();
-            projectInfoModel.ProjectName = projectInfo.get_Parameter(BuiltInParameter.PROJECT_NAME).AsString();
-            projectInfoModel.LocationID = projectInfo.get_Parameter(BuiltInParameter.PROJECT_ADDRESS).AsString();
-            projectInfoModel.ProjectStartDate = projectInfo.get_Parameter(BuiltInParameter.PROJECT_ISSUE_DATE).AsString();
-            #endregion
-
-            try
+            using (ProjectInformationForm form = new ProjectInformationForm(projectInfoModel))
             {
-                // ✅ Attempt to fetch project data from the API
-                var fetchedData = Task.Run(() => apiMethod.GetProjectDataAsync(creationGuid)).Result;
-
-                if (fetchedData != null)
+                if (form.ShowDialog() != DialogResult.OK)
                 {
-                    projectInfoModel = fetchedData; // Assign fetched data to projectInfoModel
-                    hasFetchedData = true; // Set the flag to true if data is fetched
+                    return Result.Cancelled;
                 }
-                else
-                {
-                    projectInfoModel.ProjectStatus = "NOT_EXISTED";
-                    MessageBox.Show("Project's CreationGUID has not existed in the database.", "Info", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-            }
-            catch (AggregateException ex) when (ex.InnerException is HttpRequestException)
-            {
-                MessageBox.Show($"Failed to connect to the API. Please check your network or API service.\n\nError: {ex.InnerException.Message}",
-                    "Connection Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"An unexpected error occurred: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                projectInfoModel = form.ProjectInfo;
             }
 
-            // 🔁 Repeat PullStatusForm if user needs to fix input for a failed POST
-            bool formConfirmed = false;
-
-            while (!formConfirmed)
-            {
-                using (PullStatusForm form = new PullStatusForm(creationGuid, projectInfoModel, !hasFetchedData))
-                {
-                    if (form.ShowDialog() != DialogResult.OK)
-                    {
-                        return Result.Cancelled; // ❌ User canceled the dialog
-                    }
-
-                    
-
-                    // ⛏ If project did not exist, try to POST it
-                    if (!hasFetchedData)
-                    {
-                        try
-                        {
-                            var postResult = Task.Run(() => apiMethod.CreateNewProjectAsync(projectInfoModel)).Result;
-
-                            if (!postResult)
-                            {
-                                MessageBox.Show("❗ Failed to create new project record.\nPlease check the values and try again.",
-                                    "API Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                                continue; // 🔁 Show form again
-                            }
-
-                            hasFetchedData = true; // ✅ Successfully created
-                        }
-                        catch (Exception ex)
-                        {
-                            MessageBox.Show($"❗ Error during API call: {ex.Message}", "API Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                            continue; // 🔁 Show form again
-                        }
-                    }
-
-                    formConfirmed = true; // ✅ Exit loop after success or if project already existed
-                }
-            }
 
             // Update projectInfoModel with the values from the form
             try

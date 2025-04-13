@@ -158,38 +158,16 @@ namespace MBS.ui
 
                 string responseContent = await response.Content.ReadAsStringAsync(); // ← log this
 
-                if (!response.IsSuccessStatusCode)
-                {
-                    System.Windows.Forms.MessageBox.Show($"API Error: {response.StatusCode}\n\n{responseContent}", "API Response");
-                }
+                //if (!response.IsSuccessStatusCode)
+                //{
+                //    System.Windows.Forms.MessageBox.Show($"API Error: {response.StatusCode}\n\n{responseContent}", "API Response");
+                //}
 
                 return response.IsSuccessStatusCode;
             }
             catch (Exception ex)
             {
                 System.Windows.Forms.MessageBox.Show($"Exception: {ex.Message}", "Exception Thrown");
-                return false;
-            }
-        }
-
-
-        // PATCH /revit/update-project
-        public async Task<bool> UpdateProjectAsync(string creationGuid, ProjectInfoModel project)
-        {
-            try
-            {
-                // Ensure the creationGuid is included in the body
-                project.CreationGUID = creationGuid;
-
-                var json = JsonConvert.SerializeObject(project);
-                var content = new StringContent(json, Encoding.UTF8, "application/json");
-
-                // Use the correct PATCH endpoint
-                HttpResponseMessage response = await client.PatchAsync("http://localhost:8080/revit/update-project", content);
-                return response.IsSuccessStatusCode;
-            }
-            catch
-            {
                 return false;
             }
         }
