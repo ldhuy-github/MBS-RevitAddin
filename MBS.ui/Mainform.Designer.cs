@@ -148,7 +148,6 @@
             moduleQuantity.RowTemplate.Height = 23;
             moduleQuantity.Size = new Size(639, 242);
             moduleQuantity.TabIndex = 3;
-            moduleQuantity.CellContentClick += dataGridView1_CellContentClick;
             // 
             // moduleType
             // 
@@ -210,7 +209,6 @@
             groupBox1.TabIndex = 4;
             groupBox1.TabStop = false;
             groupBox1.Text = "Project Information";
-            groupBox1.Enter += groupBox1_Enter;
             // 
             // projectInfoTable
             // 
@@ -261,7 +259,6 @@
             tabPage1.TabIndex = 0;
             tabPage1.Text = "Available Modules from Database";
             tabPage1.UseVisualStyleBackColor = true;
-            tabPage1.Click += tabPage1_Click;
             // 
             // availableModuleTable
             // 
@@ -573,7 +570,6 @@
             tabPage3.TabIndex = 0;
             tabPage3.Text = "New Project";
             tabPage3.UseVisualStyleBackColor = true;
-            tabPage3.Click += tabPage3_Click;
             // 
             // tabPage4
             // 

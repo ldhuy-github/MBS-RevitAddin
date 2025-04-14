@@ -24,11 +24,20 @@ namespace MBS.ui
             _doc = commandData.Application.ActiveUIDocument.Document;
             _projectInfoModel = projectInfoModel;
 
-            LoadInitialData();
+            #region Fetched from database
+            // Fetched data table
+            ModuleHelper.LoadInitialData(availableModuleTable, moduleQuantity, _fetchedData);
 
-            // New and End Project panel
+            // Built-in filter function like Excel
+            availableModuleTable.ColumnHeaderMouseClick += AvailableModuleTable_ColumnHeaderMouseClick;
+
+
+            #endregion
+
+            #region New and End Project panel
             NewEndProjectPanelHelper.InitializeNewProjectInfoTable(projectInfoTable, _projectInfoModel);
             NewEndProjectPanelHelper.InitializeEndProjectInfoTable(endProjectInfoTable, _projectInfoModel);
+            #endregion 
 
             // Handle the CellValueChanged and CurrentCellDirtyStateChanged events
             availableModuleTable.CellValueChanged += AvailableModuleTable_CellValueChanged;
@@ -40,11 +49,6 @@ namespace MBS.ui
             // Check and update the check cells
             ModuleHelper.CheckAndUpdateCells(moduleQuantity);
 
-        }
-
-        private void LoadInitialData()
-        {
-            ModuleHelper.LoadInitialData(availableModuleTable, moduleQuantity, _fetchedData);
         }
 
         private void LoadDataIntoGrid(List<AvailableModule> data)
@@ -87,16 +91,6 @@ namespace MBS.ui
             }
         }
 
-        private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
-        {
-
-        }
-
-        private void groupBox1_Enter(object sender, EventArgs e)
-        {
-
-        }
-
         private void Mainform_Load(object sender, EventArgs e)
         {
             // Restore data grid if available
@@ -112,15 +106,60 @@ namespace MBS.ui
                 : $"Last loaded: {lastTimestamp}";
         }
 
-
-        private void tabPage1_Click(object sender, EventArgs e)
+        // Built-in filter function like Excel
+        private void AvailableModuleTable_ColumnHeaderMouseClick(object sender, DataGridViewCellMouseEventArgs e)
         {
+            if (e.Button == MouseButtons.Right)
+            {
+                int colIndex = e.ColumnIndex;
+                string columnName = availableModuleTable.Columns[colIndex].Name;
 
-        }
+                // Get unique values from the column
+                var uniqueValues = new HashSet<string>();
+                foreach (DataGridViewRow row in availableModuleTable.Rows)
+                {
+                    if (!row.IsNewRow)
+                    {
+                        var val = row.Cells[colIndex].Value?.ToString() ?? "(Empty)";
+                        uniqueValues.Add(val);
+                    }
+                }
 
-        private void tabPage3_Click(object sender, EventArgs e)
-        {
+                // Create filter menu
+                ContextMenuStrip filterMenu = new ContextMenuStrip();
+                foreach (var val in uniqueValues.OrderBy(v => v))
+                {
+                    var item = new ToolStripMenuItem(val);
+                    item.Click += (s, args) =>
+                    {
+                        foreach (DataGridViewRow row in availableModuleTable.Rows)
+                        {
+                            if (!row.IsNewRow)
+                            {
+                                string cellVal = row.Cells[colIndex].Value?.ToString() ?? "(Empty)";
+                                row.Visible = (cellVal == val);
+                            }
+                        }
+                    };
+                    filterMenu.Items.Add(item);
+                }
 
+                // Add "Clear Filter" option
+                filterMenu.Items.Add(new ToolStripSeparator());
+                var clearItem = new ToolStripMenuItem("Clear Filter");
+                clearItem.Click += (s, args) =>
+                {
+                    foreach (DataGridViewRow row in availableModuleTable.Rows)
+                    {
+                        row.Visible = true;
+                    }
+                };
+                filterMenu.Items.Add(clearItem);
+
+                // Show menu at mouse location
+                var mousePos = availableModuleTable.PointToClient(Cursor.Position);
+                filterMenu.Show(availableModuleTable, mousePos);
+            }
         }
 
         private void availableModuleTable_CellContentClick(object sender, DataGridViewCellEventArgs e)
