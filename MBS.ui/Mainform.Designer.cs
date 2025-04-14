@@ -225,8 +225,7 @@
             projectInfoTable.RowTemplate.Height = 20;
             projectInfoTable.RowTemplate.Resizable = DataGridViewTriState.False;
             projectInfoTable.Size = new Size(654, 160);
-            projectInfoTable.TabIndex = 7;
-            projectInfoTable.CellContentClick += projectInfoTable_CellContentClick;
+            projectInfoTable.TabIndex = 7;            
             // 
             // confirmUse
             // 

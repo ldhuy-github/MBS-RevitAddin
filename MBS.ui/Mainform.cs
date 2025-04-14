@@ -2,6 +2,7 @@
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
 using TaskDialog = Autodesk.Revit.UI.TaskDialog;
+//using Zuby.ADGV;
 
 namespace MBS.ui
 {
@@ -210,9 +211,19 @@ namespace MBS.ui
         #region Module-Use and End-Module-Use panel -> Confirm button logic
         private async void confirmUse_Click(object sender, EventArgs e) /// Confirm button for New Project
         {
+            // 1. Validate project start date
+            if (!NewEndProjectPanelHelper.IsValidDateFormat(projectInfoTable, "Project Start Date", out string errorMessage))
+            {
+                MessageBox.Show(errorMessage, "Invalid Date Format", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
-            // Call the POST API method here
-            // Example: PostSelectedModulesToAPI();
+            // 2. Validate all check cells in moduleQuantity
+            if (!NewEndProjectPanelHelper.AreAllCheckCellsOK(moduleQuantity, out string checkError))
+            {
+                MessageBox.Show(checkError, "Module Selection Incomplete", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
             List<string> selectedModuleIds = new List<string>();
 
@@ -316,11 +327,6 @@ namespace MBS.ui
             MessageBox.Show("Selected data has been saved temporarily.", "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
             applyButton.Enabled = false; // Disable the Apply button after saving
-        }
-
-        private void projectInfoTable_CellContentClick(object sender, DataGridViewCellEventArgs e)
-        {
-
         }
     }
 }

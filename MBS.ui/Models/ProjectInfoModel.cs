@@ -17,6 +17,7 @@ namespace MBS.ui
         public string ProjectStartDate { get; set; }
         public double TotalCarbonCredits { get; set; }
         public double TotalCarbonLoads { get; set; }
+        //public double 
         public string ProjectEndDate { get; set; }
         public string StorageID { get; set; }
         public string StorageLocation { get; set; }

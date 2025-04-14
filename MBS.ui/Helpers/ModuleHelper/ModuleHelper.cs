@@ -1,5 +1,6 @@
 ﻿using Autodesk.Revit.DB;
 using Newtonsoft.Json;
+using Zuby.ADGV;
 
 namespace MBS.ui
 {
@@ -117,12 +118,12 @@ namespace MBS.ui
 
 
         #region 4. Update carbon credits and loads 
-        public static void UpdateCarbonCreditsAndLoads(DataGridView availableModuleTable, DataGridView projectInfoTable)
+        public static void UpdateCarbonCreditsAndLoads(DataGridView advancedDataGridView1, DataGridView projectInfoTable)
         {
             double totalCarbonCredits = 0;
             double totalCarbonLoads = 0;
 
-            foreach (DataGridViewRow row in availableModuleTable.Rows)
+            foreach (DataGridViewRow row in advancedDataGridView1.Rows)
             {
                 if (Convert.ToBoolean(row.Cells["select"].Value))
                 {
@@ -185,29 +186,29 @@ namespace MBS.ui
         #endregion
 
         #region 6. Load fetched data from API
-        public static void LoadInitialData(DataGridView availableModuleTable, DataGridView moduleQuantity, List<AvailableModule> fetchedData)
+        public static void LoadInitialData(DataGridView advancedDataGridView1, DataGridView moduleQuantity, List<AvailableModule> fetchedData)
         {
             if (fetchedData != null)
             {
-                LoadDataIntoGrid(availableModuleTable, fetchedData);
+                LoadDataIntoGrid(advancedDataGridView1, fetchedData);
             }
             else
             {
-                SelectedDataStore.LoadSelectedModules(availableModuleTable, moduleQuantity);
+                SelectedDataStore.LoadSelectedModules(advancedDataGridView1, moduleQuantity);
             }
         }
 
-        public static void LoadDataIntoGrid(DataGridView availableModuleTable, List<AvailableModule> data)
+        public static void LoadDataIntoGrid(DataGridView advancedDataGridView1, List<AvailableModule> data)
         {
             if (data == null) return;
 
             //Clear existing rows
-            availableModuleTable.Rows.Clear();
+            advancedDataGridView1.Rows.Clear();
 
-            // Map data to availableModuleTable DataGridView
+            // Map data to advancedDataGridView1 DataGridView
             foreach (var item in data)
             {
-                availableModuleTable.Rows.Add(
+                advancedDataGridView1.Rows.Add(
                     item.moduleId,
                     item.moduleTypeId,
                     
@@ -231,7 +232,7 @@ namespace MBS.ui
         private static string lastLoadedTimestamp = "";
 
         public static async Task<List<AvailableModule>> LoadData(
-            DataGridView availableModuleTable,
+            DataGridView advancedDataGridView1,
             DataGridView moduleQuantity,
             ProgressBar progressBar,
             Label timestampLabel)
@@ -243,8 +244,8 @@ namespace MBS.ui
                 APIMethod apiMethod = new APIMethod();
                 List<AvailableModule> fetchedData = await apiMethod.GetAvailableModuleAsync();
 
-                LoadDataIntoGrid(availableModuleTable, fetchedData);
-                UpdateModuleTypeCount(availableModuleTable, moduleQuantity);
+                LoadDataIntoGrid(advancedDataGridView1, fetchedData);
+                UpdateModuleTypeCount(advancedDataGridView1, moduleQuantity);
                 ResetCheckColumn(moduleQuantity);
 
                 // Save and display the timestamp
@@ -273,13 +274,13 @@ namespace MBS.ui
         #endregion
 
         #region 7. selectedModuleTable for displaying those modules that are selected
-        public static void DisplaySelectedItems(DataGridView availableModuleTable, DataGridView selectedModuleTable)
+        public static void DisplaySelectedItems(DataGridView advancedDataGridView1, DataGridView selectedModuleTable)
         {
             // Clear existing rows in the selectedModuleTable
             selectedModuleTable.Rows.Clear();
 
-            // Add selected rows from availableModuleTable to selectedModuleTable
-            foreach (DataGridViewRow row in availableModuleTable.Rows)
+            // Add selected rows from advancedDataGridView1 to selectedModuleTable
+            foreach (DataGridViewRow row in advancedDataGridView1.Rows)
             {
                 if (Convert.ToBoolean(row.Cells["select"].Value))
                 {

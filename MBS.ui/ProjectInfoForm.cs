@@ -13,7 +13,7 @@ namespace MBS.ui
 {
     public partial class ProjectInformationForm : Form
     {
-        public ProjectInfoModel ProjectInfo { get; private set; }
+        public ProjectInfoModel ProjectInfo { get; set; }
         private Dictionary<TextBox, string> placeholderMap = new Dictionary<TextBox, string>();
         private readonly string creationGuid;
         private readonly APIMethod apiMethod = new APIMethod();
@@ -145,7 +145,8 @@ namespace MBS.ui
                     ProjectInfo.CreationGUID = creationGuid;
                     isNewProject = false;
 
-                    textBox1.Text = creationGuid;
+                    //textBox1.Text = creationGuid;
+                    textBox1.Text = ProjectInfo.CreationGUID;
                     textBox2.Text = ProjectInfo.ProjectStatus;
                     textBox3.Text = ProjectInfo.ProjectID;
                     textBox4.Text = ProjectInfo.ProjectName;
@@ -159,10 +160,11 @@ namespace MBS.ui
                 {
                     // New project
                     isNewProject = true;
+                    ProjectInfo.CreationGUID = creationGuid;
                     ProjectInfo.ProjectStatus = "NOT_EXISTED";
                     ProjectInfo.ProjectID = "Automatically assigned later";
 
-                    textBox1.Text = creationGuid;
+                    textBox1.Text = ProjectInfo.CreationGUID;
                     textBox2.Text = ProjectInfo.ProjectStatus;
                     textBox3.Text = ProjectInfo.ProjectID;
 
