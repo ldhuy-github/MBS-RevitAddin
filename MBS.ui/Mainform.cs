@@ -1,6 +1,7 @@
 ﻿using System.Text.Json;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
+using MBS.ui.Models;
 using TaskDialog = Autodesk.Revit.UI.TaskDialog;
 //using Zuby.ADGV;
 
@@ -10,9 +11,12 @@ namespace MBS.ui
     public partial class Mainform : System.Windows.Forms.Form
     {
         private static List<AvailableModule> _fetchedData; // Make _fetchedData static to persist across instances
+        private List<string> _selectedModuleIds = new List<string>();
+        
         private Document _doc;
         private ExternalCommandData _commandData; // Store the ExternalCommandData
         private ProjectInfoModel _projectInfoModel;
+
 
         // ✅ Initialize API access
         APIMethod apiMethod = new APIMethod();
@@ -49,6 +53,8 @@ namespace MBS.ui
             // Check and update the check cells
             ModuleHelper.CheckAndUpdateCells(moduleQuantity);
 
+            // Register selection blocking behavior
+            NewEndProjectPanelHelper.HandleSelectionBlocking(availableModuleTable, moduleQuantity);
         }
 
         private void LoadDataIntoGrid(List<AvailableModule> data)
@@ -106,62 +112,90 @@ namespace MBS.ui
                 : $"Last loaded: {lastTimestamp}";
         }
 
-        // Built-in filter function like Excel
+        #region Built-in filter function like Excel
+        // Add this to your form as a field to track filtered columns
+        private Dictionary<string, string> _activeFilters = new();
+
         private void AvailableModuleTable_ColumnHeaderMouseClick(object sender, DataGridViewCellMouseEventArgs e)
         {
-            if (e.Button == MouseButtons.Right)
+            if (e.Button != MouseButtons.Right) return;
+
+            int colIndex = e.ColumnIndex;
+            string columnName = availableModuleTable.Columns[colIndex].Name;
+
+            var filterableColumns = new HashSet<string> {
+                "moduleTypeId",
+                "locationId",
+                "useCycle",
+                "select"
+            };
+
+            if (!filterableColumns.Contains(columnName)) return;
+
+            // Get unique values
+            var uniqueValues = new HashSet<string>();
+            foreach (DataGridViewRow row in availableModuleTable.Rows)
             {
-                int colIndex = e.ColumnIndex;
-                string columnName = availableModuleTable.Columns[colIndex].Name;
-
-                // Get unique values from the column
-                var uniqueValues = new HashSet<string>();
-                foreach (DataGridViewRow row in availableModuleTable.Rows)
+                if (!row.IsNewRow)
                 {
-                    if (!row.IsNewRow)
-                    {
-                        var val = row.Cells[colIndex].Value?.ToString() ?? "(Empty)";
-                        uniqueValues.Add(val);
-                    }
+                    var val = row.Cells[colIndex].Value?.ToString() ?? "(Empty)";
+                    uniqueValues.Add(val);
                 }
+            }
 
-                // Create filter menu
-                ContextMenuStrip filterMenu = new ContextMenuStrip();
-                foreach (var val in uniqueValues.OrderBy(v => v))
+            // Create filter menu
+            ContextMenuStrip filterMenu = new ContextMenuStrip();
+            foreach (var val in uniqueValues.OrderBy(v => v))
+            {
+                var item = new ToolStripMenuItem(val);
+                item.Checked = _activeFilters.ContainsKey(columnName) && _activeFilters[columnName] == val;
+                item.Click += (s, args) =>
                 {
-                    var item = new ToolStripMenuItem(val);
-                    item.Click += (s, args) =>
-                    {
-                        foreach (DataGridViewRow row in availableModuleTable.Rows)
-                        {
-                            if (!row.IsNewRow)
-                            {
-                                string cellVal = row.Cells[colIndex].Value?.ToString() ?? "(Empty)";
-                                row.Visible = (cellVal == val);
-                            }
-                        }
-                    };
-                    filterMenu.Items.Add(item);
-                }
-
-                // Add "Clear Filter" option
-                filterMenu.Items.Add(new ToolStripSeparator());
-                var clearItem = new ToolStripMenuItem("Clear Filter");
-                clearItem.Click += (s, args) =>
-                {
+                    // Apply filter
                     foreach (DataGridViewRow row in availableModuleTable.Rows)
                     {
-                        row.Visible = true;
+                        if (!row.IsNewRow)
+                        {
+                            string cellVal = row.Cells[colIndex].Value?.ToString() ?? "(Empty)";
+                            row.Visible = (cellVal == val);
+                        }
                     }
-                };
-                filterMenu.Items.Add(clearItem);
 
-                // Show menu at mouse location
-                var mousePos = availableModuleTable.PointToClient(Cursor.Position);
-                filterMenu.Show(availableModuleTable, mousePos);
+                    // Track filter and update visual
+                    _activeFilters[columnName] = val;
+                    availableModuleTable.Columns[columnName].HeaderCell.Style.Font = new Font(availableModuleTable.Font, FontStyle.Bold);
+                    availableModuleTable.Columns[columnName].HeaderCell.Style.ForeColor = System.Drawing.Color.Blue;
+                };
+                filterMenu.Items.Add(item);
             }
+
+            // Clear filter option
+            filterMenu.Items.Add(new ToolStripSeparator());
+            var clearItem = new ToolStripMenuItem("Clear Filter");
+            clearItem.Click += (s, args) =>
+            {
+                foreach (DataGridViewRow row in availableModuleTable.Rows)
+                {
+                    row.Visible = true;
+                }
+
+                // Remove filter state and reset style
+                if (_activeFilters.ContainsKey(columnName))
+                {
+                    _activeFilters.Remove(columnName);
+                    availableModuleTable.Columns[columnName].HeaderCell.Style.Font = availableModuleTable.Font;
+                    availableModuleTable.Columns[columnName].HeaderCell.Style.ForeColor = System.Drawing.Color.Black;
+                }
+            };
+            filterMenu.Items.Add(clearItem);
+
+            // Show menu
+            var mousePos = availableModuleTable.PointToClient(Cursor.Position);
+            filterMenu.Show(availableModuleTable, mousePos);
         }
 
+
+        #endregion
         private void availableModuleTable_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
             // Update the state of the Next button when a cell is clicked
@@ -190,7 +224,7 @@ namespace MBS.ui
             allowTabSwitch = true;
 
             // Display selected items in the selectedModuleTable
-            ModuleHelper.DisplaySelectedItems(availableModuleTable, selectedModuleTable);
+            //ModuleHelper.DisplaySelectedItems(availableModuleTable, selectedModuleTable);
 
             // Switch to the "Selected and Assigned Modules" tab
             tabControl1.SelectedTab = tabPage2;
@@ -250,47 +284,67 @@ namespace MBS.ui
         #region Module-Use and End-Module-Use panel -> Confirm button logic
         private async void confirmUse_Click(object sender, EventArgs e) /// Confirm button for New Project
         {
-            // 1. Validate project start date
-            if (!NewEndProjectPanelHelper.IsValidDateFormat(projectInfoTable, "Project Start Date", out string errorMessage))
+            // 1. Validate and assign project start date
+            if (!NewEndProjectPanelHelper.IsValidDateFormat(projectInfoTable, "Project Start Date", out string errorMessage, out DateTime parsedDate))
             {
                 MessageBox.Show(errorMessage, "Invalid Date Format", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-
-            // 2. Validate all check cells in moduleQuantity
-            if (!NewEndProjectPanelHelper.AreAllCheckCellsOK(moduleQuantity, out string checkError))
+            else
             {
-                MessageBox.Show(checkError, "Module Selection Incomplete", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                _projectInfoModel.ProjectStartDate = parsedDate.ToString("yyyy-MM-dd");
+            }
+
+            // 2. Validate selected modules match the required ones
+            if (!NewEndProjectPanelHelper.ValidateSelectedModulesAgainstRequirements(availableModuleTable, moduleQuantity, out string mismatchError))
+            {
+                MessageBox.Show(mismatchError, "Module Selection Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            List<string> selectedModuleIds = new List<string>();
+            // 4. Build selected module list
+            _selectedModuleIds.Clear();
 
-            // Gather selected module IDs
             foreach (DataGridViewRow row in availableModuleTable.Rows)
             {
-                if (Convert.ToBoolean(row.Cells["select"].Value) == true)
-                {
-                    string moduleId = row.Cells["moduleId"].Value?.ToString();
-                    if (!string.IsNullOrEmpty(moduleId))
-                    {
-                        selectedModuleIds.Add(moduleId);
+                if (row.IsNewRow) continue;
 
-                        selectedModuleTable.Rows.Add(
-                            row.Cells["moduleId"].Value
-                        );
-                    }
+                bool isSelected = row.Cells["select"]?.Value != null && Convert.ToBoolean(row.Cells["select"].Value);
+                string moduleId = row.Cells["moduleId"]?.Value?.ToString();
+
+                if (isSelected && !string.IsNullOrEmpty(moduleId))
+                {
+                    _selectedModuleIds.Add(moduleId);
                 }
             }
-            if (selectedModuleIds.Count == 0) // fix this later. to check if the selection is not ok
+
+            if (_selectedModuleIds.Count == 0)
             {
                 MessageBox.Show("No modules selected.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+            
+            // 5. Confirm with user before proceeding
+            DialogResult confirmResult = MessageBox.Show(
+                "Are you sure you want to proceed with assigning the selected modules to this project?",
+                "Confirm Module Use",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question
+            );
 
+            if (confirmResult != DialogResult.Yes)
+            {
+                return; // User canceled, do not call API
+            }
+            // 6. Call the async method to POST to API
+            //MessageBox.Show(
+            //    $"Selected modules: {string.Join(", ", _selectedModuleIds)}",
+            //    "API running",
+            //    MessageBoxButtons.OK,
+            //    MessageBoxIcon.Information
+            //);
 
-            // Call the async method to POST to API
-            bool success = await APIMethod.ModuleUseAsync(selectedModuleIds, _projectInfoModel);
+            bool success = await APIMethod.ModuleUseAsync(_selectedModuleIds, _projectInfoModel);
 
             if (success)
             {
@@ -312,10 +366,6 @@ namespace MBS.ui
                 );
             }
 
-
-
-
-
             #region might use later
             // Switch to tabPage2 (Selected and Assigned Modules)
             //allowTabSwitch = true;
@@ -325,8 +375,6 @@ namespace MBS.ui
             //// Disable the backButton
             //backButton.Enabled = false;
             #endregion
-
-
         }
 
         private async void confirmEnd_Click(object sender, EventArgs e) // Confirm button event handler
