@@ -1,6 +1,9 @@
 ﻿using Autodesk.Revit.DB;
+using MBS.ui.Models;
 using Newtonsoft.Json;
+using JsonSerializer = System.Text.Json.JsonSerializer;
 using Zuby.ADGV;
+using System.Text.Json;
 
 namespace MBS.ui
 {
@@ -12,7 +15,9 @@ namespace MBS.ui
         /// 2. Update module type count.
         /// 3. Refresh fetched data.
         /// 4. Update carbon credits and loads.
-        /// 5. Check and update the check cell based on Inmodel and selected columns.        
+        /// 5. Check and update the check cell based on Inmodel and selected columns.   
+        /// 
+        /// 8. Fetch selected modules from IN_USE or COMPLETED project
         /// </summary>
 
         #region 1. Populate moduleQuantity DataGridView with RevitLinkType data
@@ -118,12 +123,12 @@ namespace MBS.ui
 
 
         #region 4. Update carbon credits and loads 
-        public static void UpdateCarbonCreditsAndLoads(DataGridView advancedDataGridView1, DataGridView projectInfoTable)
+        public static void UpdateCarbonCreditsAndLoads(DataGridView dtgv, DataGridView projectInfoTable)
         {
             double totalCarbonCredits = 0;
             double totalCarbonLoads = 0;
 
-            foreach (DataGridViewRow row in advancedDataGridView1.Rows)
+            foreach (DataGridViewRow row in dtgv.Rows)
             {
                 if (Convert.ToBoolean(row.Cells["select"].Value))
                 {
@@ -186,29 +191,29 @@ namespace MBS.ui
         #endregion
 
         #region 6. Load fetched data from API
-        public static void LoadInitialData(DataGridView advancedDataGridView1, DataGridView moduleQuantity, List<AvailableModule> fetchedData)
+        public static void LoadInitialData(DataGridView dtgv, DataGridView moduleQuantity, List<AvailableModule> fetchedData)
         {
             if (fetchedData != null)
             {
-                LoadDataIntoGrid(advancedDataGridView1, fetchedData);
+                LoadDataIntoGrid(dtgv, fetchedData);
             }
             else
             {
-                SelectedDataStore.LoadSelectedModules(advancedDataGridView1, moduleQuantity);
+                SelectedDataStore.LoadSelectedModules(dtgv, moduleQuantity);
             }
         }
 
-        public static void LoadDataIntoGrid(DataGridView advancedDataGridView1, List<AvailableModule> data)
+        public static void LoadDataIntoGrid(DataGridView dtgv, List<AvailableModule> data)
         {
             if (data == null) return;
 
             //Clear existing rows
-            advancedDataGridView1.Rows.Clear();
+            dtgv.Rows.Clear();
 
-            // Map data to advancedDataGridView1 DataGridView
+            // Map data to dtgv DataGridView
             foreach (var item in data)
             {
-                advancedDataGridView1.Rows.Add(
+                dtgv.Rows.Add(
                     item.moduleId,
                     item.moduleTypeId,
                     
@@ -232,7 +237,7 @@ namespace MBS.ui
         private static string lastLoadedTimestamp = "";
 
         public static async Task<List<AvailableModule>> LoadData(
-            DataGridView advancedDataGridView1,
+            DataGridView dtgv,
             DataGridView moduleQuantity,
             ProgressBar progressBar,
             Label timestampLabel)
@@ -244,8 +249,8 @@ namespace MBS.ui
                 APIMethod apiMethod = new APIMethod();
                 List<AvailableModule> fetchedData = await apiMethod.GetAvailableModuleAsync();
 
-                LoadDataIntoGrid(advancedDataGridView1, fetchedData);
-                UpdateModuleTypeCount(advancedDataGridView1, moduleQuantity);
+                LoadDataIntoGrid(dtgv, fetchedData);
+                UpdateModuleTypeCount(dtgv, moduleQuantity);
                 ResetCheckColumn(moduleQuantity);
 
                 // Save and display the timestamp
@@ -273,14 +278,14 @@ namespace MBS.ui
         }
         #endregion
 
-        #region 7. selectedModuleTable for displaying those modules that are selected
-        public static void DisplaySelectedItems(DataGridView advancedDataGridView1, DataGridView selectedModuleTable)
+        #region 7. selectedModuleTable for displaying those modules that are selected -> remove
+        public static void DisplaySelectedItems(DataGridView dtgv, DataGridView selectedModuleTable)
         {
             // Clear existing rows in the selectedModuleTable
             selectedModuleTable.Rows.Clear();
 
-            // Add selected rows from advancedDataGridView1 to selectedModuleTable
-            foreach (DataGridViewRow row in advancedDataGridView1.Rows)
+            // Add selected rows from dtgv to selectedModuleTable
+            foreach (DataGridViewRow row in dtgv.Rows)
             {
                 if (Convert.ToBoolean(row.Cells["select"].Value))
                 {
@@ -305,5 +310,50 @@ namespace MBS.ui
             }
         }
         #endregion
+
+        #region 8. Fetch selected modules from IN_USE or COMPLETED project
+        public static async Task<List<SelectedModule>?> GetSelectedModulesAsync(string projectId)
+        {
+            try
+            {
+                using (HttpClient client = new HttpClient())
+                {
+                    string requestUrl = $"http://localhost:8080/revit/get-selected-modules?projectId={projectId}";
+                    HttpResponseMessage response = await client.GetAsync(requestUrl);
+
+                    if (response.IsSuccessStatusCode)
+                    {
+
+                        string json = await response.Content.ReadAsStringAsync();
+                        var options = new JsonSerializerOptions
+                        {
+                            PropertyNameCaseInsensitive = true
+                        };
+                        
+                        return JsonSerializer.Deserialize<List<SelectedModule>>(json, options);
+                    }
+                    else
+                    {
+                        MessageBox.Show("Failed to fetch selected modules.", "API Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return null;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error: {ex.Message}", "Exception", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return null;
+            }
+        }
+
+        public static Dictionary<string, int> CountModulesByType(List<SelectedModule> modules)
+        {
+            return modules
+                .GroupBy(m => m.moduleTypeId)
+                .ToDictionary(g => g.Key, g => g.Count());
+        }
+
+        #endregion
     }
 }
+

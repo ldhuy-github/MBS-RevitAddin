@@ -133,7 +133,18 @@ namespace MBS.ui
                 endProjectInfoTable.Columns.Add(valueColumn);
 
                 // Add project information to the End Project table
-                endProjectInfoTable.Rows.Add("End Date/Disassembly Date", projectInfoModel.ProjectEndDate);
+                int endDateRow;
+                if (string.IsNullOrEmpty(projectInfoModel.ProjectEndDate))
+                {
+                    endDateRow = endProjectInfoTable.Rows.Add("Project End Date", "Please input yyyy-mm-dd");
+                }
+                else
+                {
+                    endDateRow = endProjectInfoTable.Rows.Add("Project End Date", projectInfoModel.ProjectEndDate);
+                }
+
+                int destinationRow = endProjectInfoTable.Rows.Add("Module Destination", string.Empty);
+                // currently working
                 endProjectInfoTable.Rows.Add("Storage ID", projectInfoModel.StorageID);
                 endProjectInfoTable.Rows.Add("Storage Location", projectInfoModel.StorageLocation);
                 endProjectInfoTable.Rows.Add("Impacts beyond current system boundary", projectInfoModel.ImpactsBeyondCurrentSystemBoundary);

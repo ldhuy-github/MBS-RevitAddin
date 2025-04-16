@@ -1,11 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Text.Json;
-using JsonSerializer = System.Text.Json.JsonSerializer;
-using System.Threading.Tasks;
-using Autodesk.Revit.UI;
+﻿using System.Text;
+//using System.Text.Json;
+//using JsonSerializer = System.Text.Json.JsonSerializer;
+using JsonSerializer = Newtonsoft.Json.JsonSerializer;
 using Newtonsoft.Json;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
@@ -26,23 +22,20 @@ namespace MBS.ui
         {
             try
             {
-                // API Endpoint
                 string requestUrl = $"http://localhost:8080/revit/project-exists-info?creation-guid={creationGuid}";
                 HttpResponseMessage response = await client.GetAsync(requestUrl);
 
-                // Check API response status
                 if (!response.IsSuccessStatusCode)
                 {
-                    MessageBox.Show($"API request failed with status code: {response.StatusCode} | URL: {requestUrl}", "API request failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show($"API request failed: {response.StatusCode}\nURL: {requestUrl}", "API Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return null;
                 }
 
                 // Read and deserialize response
                 string responseBody = await response.Content.ReadAsStringAsync();
-                var projectList = JsonSerializer.Deserialize<List<ProjectInfoModel>>(responseBody, new JsonSerializerOptions
-                {
-                    PropertyNameCaseInsensitive = true
-                });
+                // Deserialize using Newtonsoft
+                var projectList = JsonConvert.DeserializeObject<List<ProjectInfoModel>>(responseBody);
+
 
                 // Return null if no project is found
                 if (projectList == null || projectList.Count == 0)
@@ -203,7 +196,7 @@ namespace MBS.ui
 
                 if (response.IsSuccessStatusCode)
                 {
-                    MessageBox.Show("Modules successfully marked as IN_USE.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    //MessageBox.Show("Modules successfully marked as IN_USE.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return true;
                 }
                 else
@@ -222,7 +215,7 @@ namespace MBS.ui
         #endregion
 
         #region POST /revit/module-end
-        public static async Task<bool> ModuleUseEndAsync(ProjectInfoModel projectInfoModel)
+        public static async Task<bool> ModuleUseEndAsync(ProjectInfoModel projectInfoModel, List<string> lastCycleModuleIds)
         {
             if (string.IsNullOrEmpty(projectInfoModel.ProjectID) || projectInfoModel.ProjectEndDate == null)
             {
@@ -233,7 +226,8 @@ namespace MBS.ui
             var payload = new
             {
                 projectId = projectInfoModel.ProjectID,
-                projectEndDate = projectInfoModel.ProjectEndDate.ToString()
+                projectEndDate = projectInfoModel.ProjectEndDate,
+                lastCycle = lastCycleModuleIds
             };
 
             var json = JsonConvert.SerializeObject(payload);
