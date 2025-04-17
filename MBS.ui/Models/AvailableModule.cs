@@ -7,7 +7,7 @@
         public int productionYear { get; set; }
         public DateTime productionDate { get; set; }
         public string status { get; set; }
-        public string locationId { get; set; }
+        public string currentLocationId { get; set; }
         public string useCycle { get; set; }
         public DateTime lastUpdateTimestamp { get; set; }
         public string lastUpdatedBy { get; set; }

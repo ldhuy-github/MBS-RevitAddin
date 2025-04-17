@@ -88,25 +88,6 @@ namespace MBS.ui
             }
         }
 
-        public static void InitializeProjectStartDateRow(DataGridView projectInfoTable, string? startDateString)
-        {
-            int startDateRow = projectInfoTable.Rows.Add("Project Start Date", string.Empty);
-            var valueCell = projectInfoTable.Rows[startDateRow].Cells[1];
-
-            if (string.IsNullOrEmpty(startDateString))
-            {
-                valueCell.Value = "Please input yyyy-MM-dd";
-                valueCell.ReadOnly = false;
-            }
-            else
-            {
-                valueCell.Value = startDateString;
-                valueCell.ReadOnly = true;
-                projectInfoTable.Rows[startDateRow].DefaultCellStyle.BackColor = Color.LightGray; // optional visual hint
-            }
-        }
-
-
         public static void InitializeEndProjectInfoTable(DataGridView endProjectInfoTable, ProjectInfoModel projectInfoModel)
         {
             try
@@ -144,9 +125,7 @@ namespace MBS.ui
                 }
 
                 int destinationRow = endProjectInfoTable.Rows.Add("Module Destination", string.Empty);
-                // currently working
-                endProjectInfoTable.Rows.Add("Storage ID", projectInfoModel.StorageID);
-                endProjectInfoTable.Rows.Add("Storage Location", projectInfoModel.StorageLocation);
+                
                 endProjectInfoTable.Rows.Add("Impacts beyond current system boundary", projectInfoModel.ImpactsBeyondCurrentSystemBoundary);
             }
             catch (Exception ex)

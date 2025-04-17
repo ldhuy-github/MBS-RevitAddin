@@ -2,7 +2,7 @@
 using MBS.ui.Models;
 using Newtonsoft.Json;
 using JsonSerializer = System.Text.Json.JsonSerializer;
-using Zuby.ADGV;
+using Color = System.Drawing.Color;
 using System.Text.Json;
 
 namespace MBS.ui
@@ -13,10 +13,11 @@ namespace MBS.ui
         /// This class contains helper methods for displaying data in the DataGridView.
         /// 1. Populate moduleQuantity DataGridView with RevitLinkType data.
         /// 2. Update module type count.
-        /// 3. Refresh fetched data.
-        /// 4. Update carbon credits and loads.
-        /// 5. Check and update the check cell based on Inmodel and selected columns.   
         /// 
+        /// 4. Update carbon credits and loads.
+        /// 5. Check and update the check cell based on Inmodel and selected columns.  
+        /// 6. Load fetched data from API
+        /// 7. Filter function for dtgv
         /// 8. Fetch selected modules from IN_USE or COMPLETED project
         /// </summary>
 
@@ -214,12 +215,12 @@ namespace MBS.ui
             foreach (var item in data)
             {
                 dtgv.Rows.Add(
-                    item.moduleId,
-                    item.moduleTypeId,
                     
+                    item.moduleId,
+                    item.moduleTypeId,                    
                     item.productionDate.ToString("yyyy-MM-dd"),
                     item.status,
-                    item.locationId,
+                    item.currentLocationId,
                     item.useCycle,
 
                     
@@ -278,36 +279,74 @@ namespace MBS.ui
         }
         #endregion
 
-        #region 7. selectedModuleTable for displaying those modules that are selected -> remove
-        public static void DisplaySelectedItems(DataGridView dtgv, DataGridView selectedModuleTable)
+        #region 7. Filter function for dtgv
+        public static void ShowFilterMenu(
+        DataGridView dataGridView,
+        int colIndex,
+        HashSet<string> filterableColumns,
+        Dictionary<string, string> activeFilters)
         {
-            // Clear existing rows in the selectedModuleTable
-            selectedModuleTable.Rows.Clear();
+            string columnName = dataGridView.Columns[colIndex].Name;
 
-            // Add selected rows from dtgv to selectedModuleTable
-            foreach (DataGridViewRow row in dtgv.Rows)
+            if (!filterableColumns.Contains(columnName)) return;
+
+            // Get unique values
+            var uniqueValues = new HashSet<string>();
+            foreach (DataGridViewRow row in dataGridView.Rows)
             {
-                if (Convert.ToBoolean(row.Cells["select"].Value))
+                if (!row.IsNewRow)
                 {
-                    selectedModuleTable.Rows.Add(
-                        row.Cells["moduleId"].Value,
-                        row.Cells["moduleTypeId"].Value,
-                        //row.Cells["productionYear"].Value,
-                        row.Cells["productionDate"].Value,
-                        row.Cells["status"].Value,
-                        row.Cells["locationId"].Value,
-                        //row.Cells["lastUpdateTimestamp"].Value,
-                        //row.Cells["lastUpdatedBy"].Value,
-                        //row.Cells["installationDate"].Value,
-                        //row.Cells["disassemblyDate"].Value,
-                        row.Cells["useCycle"].Value,
-                        row.Cells["carbonCredits"].Value,
-                        row.Cells["carbonLoads"].Value,
-                        row.Cells["carbon_production_last"].Value,
-                        row.Cells["carbon_disposal_last"].Value
-                    );
+                    var val = row.Cells[colIndex].Value?.ToString() ?? "(Empty)";
+                    uniqueValues.Add(val);
                 }
             }
+
+            // Create filter menu
+            ContextMenuStrip filterMenu = new ContextMenuStrip();
+            foreach (var val in uniqueValues.OrderBy(v => v))
+            {
+                var item = new ToolStripMenuItem(val);
+                item.Checked = activeFilters.ContainsKey(columnName) && activeFilters[columnName] == val;
+                item.Click += (s, args) =>
+                {
+                    foreach (DataGridViewRow row in dataGridView.Rows)
+                    {
+                        if (!row.IsNewRow)
+                        {
+                            string cellVal = row.Cells[colIndex].Value?.ToString() ?? "(Empty)";
+                            row.Visible = (cellVal == val);
+                        }
+                    }
+
+                    activeFilters[columnName] = val;
+                    dataGridView.Columns[columnName].HeaderCell.Style.Font = new Font(dataGridView.Font, FontStyle.Bold);
+                    dataGridView.Columns[columnName].HeaderCell.Style.ForeColor = Color.Blue;
+                };
+                filterMenu.Items.Add(item);
+            }
+
+            // Clear filter option
+            filterMenu.Items.Add(new ToolStripSeparator());
+            var clearItem = new ToolStripMenuItem("Clear Filter");
+            clearItem.Click += (s, args) =>
+            {
+                foreach (DataGridViewRow row in dataGridView.Rows)
+                {
+                    row.Visible = true;
+                }
+
+                if (activeFilters.ContainsKey(columnName))
+                {
+                    activeFilters.Remove(columnName);
+                    dataGridView.Columns[columnName].HeaderCell.Style.Font = dataGridView.Font;
+                    dataGridView.Columns[columnName].HeaderCell.Style.ForeColor = Color.Black;
+                }
+            };
+            filterMenu.Items.Add(clearItem);
+
+            // Show menu
+            var mousePos = dataGridView.PointToClient(Cursor.Position);
+            filterMenu.Show(dataGridView, mousePos);
         }
         #endregion
 

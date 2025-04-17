@@ -16,8 +16,6 @@ namespace MBS.ui
         private Document _doc;
         private ExternalCommandData _commandData; // Store the ExternalCommandData
         private ProjectInfoModel _projectInfoModel;
-
-
         // ✅ Initialize API access
         APIMethod apiMethod = new APIMethod();
 
@@ -34,13 +32,12 @@ namespace MBS.ui
 
             // Built-in filter function like Excel
             availableModuleTable.ColumnHeaderMouseClick += AvailableModuleTable_ColumnHeaderMouseClick;
-
-
             #endregion
 
             #region New and End Project panel
             NewEndProjectPanelHelper.InitializeNewProjectInfoTable(projectInfoTable, _projectInfoModel);
             NewEndProjectPanelHelper.InitializeEndProjectInfoTable(endProjectInfoTable, _projectInfoModel);
+            
             #endregion 
 
             // Handle the CellValueChanged and CurrentCellDirtyStateChanged events
@@ -49,11 +46,6 @@ namespace MBS.ui
 
             // Populate moduleQuantity DataGridView with RevitLinkType data
             ModuleHelper.PopulateModuleQuantityByCreationGUID(moduleQuantity, _doc);
-
-
-
-            // Register selection blocking behavior
-            NewEndProjectPanelHelper.HandleSelectionBlocking(availableModuleTable, moduleQuantity);
 
             // Apply behavior based on project status
             switch (_projectInfoModel.ProjectStatus)
@@ -69,6 +61,9 @@ namespace MBS.ui
                     // ✅ Load selected modules via ModuleHelper
                     _ = LoadSelectedModulesToTableAsync();
 
+                    // Built-in filter function like Excel
+                    selectedModuleTable.ColumnHeaderMouseClick += UsedModuleTable_ColumnHeaderMouseClick;
+
                     if (_projectInfoModel.ProjectStatus == "COMPLETED")
                     {
                         confirmEnd.Enabled = false;
@@ -76,19 +71,21 @@ namespace MBS.ui
                         // Make checkbox and lastCycle columns read-only
                         dataGridViewCheckBoxColumn1.ReadOnly = true;
                         lastCycle.ReadOnly = true;
+                        selectedModuleTable.DefaultCellStyle.BackColor = SystemColors.Control;
                     }
                     break;
 
                 case "CANCELED":
                     loadButton.Enabled = false;
                     confirmUse.Enabled = false;
-                    button1.Enabled = false;
                     break;
 
                 case "IN_DESIGN":
                 default:
                     // Check and update the check cells
                     ModuleHelper.CheckAndUpdateCells(moduleQuantity);
+                    // Register selection blocking behavior
+                    NewEndProjectPanelHelper.HandleSelectionBlocking(availableModuleTable, moduleQuantity);
                     // Default behavior — do nothing
                     break;
             }
@@ -153,85 +150,21 @@ namespace MBS.ui
         #region Built-in filter function like Excel
         // Add this to your form as a field to track filtered columns
         private Dictionary<string, string> _activeFilters = new();
-
         private void AvailableModuleTable_ColumnHeaderMouseClick(object sender, DataGridViewCellMouseEventArgs e)
         {
             if (e.Button != MouseButtons.Right) return;
 
-            int colIndex = e.ColumnIndex;
-            string columnName = availableModuleTable.Columns[colIndex].Name;
-
-            var filterableColumns = new HashSet<string> {
-                "moduleTypeId",
-                "locationId",
-                "useCycle",
-                "select"
-            };
-
-            if (!filterableColumns.Contains(columnName)) return;
-
-            // Get unique values
-            var uniqueValues = new HashSet<string>();
-            foreach (DataGridViewRow row in availableModuleTable.Rows)
-            {
-                if (!row.IsNewRow)
-                {
-                    var val = row.Cells[colIndex].Value?.ToString() ?? "(Empty)";
-                    uniqueValues.Add(val);
-                }
-            }
-
-            // Create filter menu
-            ContextMenuStrip filterMenu = new ContextMenuStrip();
-            foreach (var val in uniqueValues.OrderBy(v => v))
-            {
-                var item = new ToolStripMenuItem(val);
-                item.Checked = _activeFilters.ContainsKey(columnName) && _activeFilters[columnName] == val;
-                item.Click += (s, args) =>
-                {
-                    // Apply filter
-                    foreach (DataGridViewRow row in availableModuleTable.Rows)
-                    {
-                        if (!row.IsNewRow)
-                        {
-                            string cellVal = row.Cells[colIndex].Value?.ToString() ?? "(Empty)";
-                            row.Visible = (cellVal == val);
-                        }
-                    }
-
-                    // Track filter and update visual
-                    _activeFilters[columnName] = val;
-                    availableModuleTable.Columns[columnName].HeaderCell.Style.Font = new Font(availableModuleTable.Font, FontStyle.Bold);
-                    availableModuleTable.Columns[columnName].HeaderCell.Style.ForeColor = System.Drawing.Color.Blue;
-                };
-                filterMenu.Items.Add(item);
-            }
-
-            // Clear filter option
-            filterMenu.Items.Add(new ToolStripSeparator());
-            var clearItem = new ToolStripMenuItem("Clear Filter");
-            clearItem.Click += (s, args) =>
-            {
-                foreach (DataGridViewRow row in availableModuleTable.Rows)
-                {
-                    row.Visible = true;
-                }
-
-                // Remove filter state and reset style
-                if (_activeFilters.ContainsKey(columnName))
-                {
-                    _activeFilters.Remove(columnName);
-                    availableModuleTable.Columns[columnName].HeaderCell.Style.Font = availableModuleTable.Font;
-                    availableModuleTable.Columns[columnName].HeaderCell.Style.ForeColor = System.Drawing.Color.Black;
-                }
-            };
-            filterMenu.Items.Add(clearItem);
-
-            // Show menu
-            var mousePos = availableModuleTable.PointToClient(Cursor.Position);
-            filterMenu.Show(availableModuleTable, mousePos);
+            var filterable = new HashSet<string> { "moduleTypeId", "locationId", "useCycle", "select" }; // column names to filter
+            ModuleHelper.ShowFilterMenu(availableModuleTable, e.ColumnIndex, filterable, _activeFilters); // Excel-like filter
         }
 
+        private void UsedModuleTable_ColumnHeaderMouseClick(object sender, DataGridViewCellMouseEventArgs e)
+        {
+            if (e.Button != MouseButtons.Right) return;
+
+            var filterable = new HashSet<string> { "dataGridViewTextBoxColumn2", "dataGridViewTextBoxColumn3", "dataGridViewTextBoxColumn6"}; // column names to filter
+            ModuleHelper.ShowFilterMenu(selectedModuleTable, e.ColumnIndex, filterable, _activeFilters); // Excel-like filter
+        }
 
         #endregion
         private void availableModuleTable_CellContentClick(object sender, DataGridViewCellEventArgs e)
@@ -255,40 +188,6 @@ namespace MBS.ui
                 e.Cancel = true; // Prevent manual tab switching
             }
         }
-
-        #region New and End Project tabs, switching tab buttons code
-        private void TabControl2_Selecting(object sender, TabControlCancelEventArgs e)
-        {
-            if (!allowTabSwitch)
-            {
-                e.Cancel = true; // Prevent manual tab switching
-            }
-        }
-
-        private void button1_Click(object sender, EventArgs e) // End Project button
-        {
-            // Allow tab switch
-            allowTabSwitch = true;
-
-            // Switch to the "Available Modules" tab
-            tabControl2.SelectedTab = tabPage4;
-
-            // Prevent manual tab switch
-            allowTabSwitch = false;
-        }
-
-        private void button4_Click(object sender, EventArgs e) // Back button
-        {
-            // Allow tab switch
-            allowTabSwitch = true;
-
-            // Switch to the "Available Modules" tab
-            tabControl2.SelectedTab = tabPage3;
-
-            // Prevent manual tab switch
-            allowTabSwitch = false;
-        }
-        #endregion
 
         #region Module-Use and End-Module-Use panel -> Confirm button logic
         private async void confirmUse_Click(object sender, EventArgs e) /// Confirm button for New Project
@@ -436,19 +335,6 @@ namespace MBS.ui
             }
         }
         #endregion
-
-
-        private void button7_Click(object sender, EventArgs e) // OK button
-        {
-            DialogResult = DialogResult.OK;
-            Close();
-        }
-
-        private void button6_Click(object sender, EventArgs e) // Cancel button
-        {
-            DialogResult = DialogResult.Cancel;
-            Close();
-        }
 
         private void applyButton_Click(object sender, EventArgs e) // Apply button
         {
