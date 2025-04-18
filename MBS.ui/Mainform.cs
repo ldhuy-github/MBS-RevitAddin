@@ -37,8 +37,8 @@ namespace MBS.ui
             #region New and End Project panel
             NewEndProjectPanelHelper.InitializeNewProjectInfoTable(projectInfoTable, _projectInfoModel);
             NewEndProjectPanelHelper.InitializeEndProjectInfoTable(endProjectInfoTable, _projectInfoModel);
-            
-            #endregion 
+
+            #endregion
 
             // Handle the CellValueChanged and CurrentCellDirtyStateChanged events
             availableModuleTable.CellValueChanged += AvailableModuleTable_CellValueChanged;
@@ -72,12 +72,14 @@ namespace MBS.ui
                         dataGridViewCheckBoxColumn1.ReadOnly = true;
                         lastCycle.ReadOnly = true;
                         selectedModuleTable.DefaultCellStyle.BackColor = SystemColors.Control;
+
                     }
                     break;
 
                 case "CANCELED":
                     loadButton.Enabled = false;
                     confirmUse.Enabled = false;
+                    confirmEnd.Enabled = false;
                     break;
 
                 case "IN_DESIGN":
@@ -154,7 +156,13 @@ namespace MBS.ui
         {
             if (e.Button != MouseButtons.Right) return;
 
-            var filterable = new HashSet<string> { "moduleTypeId", "locationId", "useCycle", "select" }; // column names to filter
+            var filterable = new HashSet<string> {
+                "moduleTypeId",
+                "locationId",
+                "useCycle",
+                "select",
+                "currentLocationId",
+            }; // column names to filter
             ModuleHelper.ShowFilterMenu(availableModuleTable, e.ColumnIndex, filterable, _activeFilters); // Excel-like filter
         }
 
@@ -162,7 +170,7 @@ namespace MBS.ui
         {
             if (e.Button != MouseButtons.Right) return;
 
-            var filterable = new HashSet<string> { "dataGridViewTextBoxColumn2", "dataGridViewTextBoxColumn3", "dataGridViewTextBoxColumn6"}; // column names to filter
+            var filterable = new HashSet<string> { "dataGridViewTextBoxColumn2", "dataGridViewTextBoxColumn3", "dataGridViewTextBoxColumn6" }; // column names to filter
             ModuleHelper.ShowFilterMenu(selectedModuleTable, e.ColumnIndex, filterable, _activeFilters); // Excel-like filter
         }
 
@@ -188,6 +196,17 @@ namespace MBS.ui
                 e.Cancel = true; // Prevent manual tab switching
             }
         }
+
+        private void tabControl2_Selecting(object sender, TabControlCancelEventArgs e)
+        {
+            // Block tabPage4 if the project is still in design
+            if (_projectInfoModel.ProjectStatus == "IN_DESIGN" && e.TabPage == tabPage4)
+            {
+                e.Cancel = true;
+                MessageBox.Show("This tab is locked because the project has not started yet.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
+
 
         #region Module-Use and End-Module-Use panel -> Confirm button logic
         private async void confirmUse_Click(object sender, EventArgs e) /// Confirm button for New Project
@@ -357,11 +376,11 @@ namespace MBS.ui
             foreach (var mod in modules)
             {
                 selectedModuleTable.Rows.Add(
-                    
+
                     mod.moduleId,
                     mod.moduleTypeId,
                     mod.productionDate,
-                    mod.useCycle,                    
+                    mod.useCycle,
                     mod.carbonCredits,
                     mod.carbonLoads,
                     mod.carbonProductionLast,

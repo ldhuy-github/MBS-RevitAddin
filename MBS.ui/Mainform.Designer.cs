@@ -30,22 +30,28 @@
         {
             DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle4 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle5 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Mainform));
             moduleQuantity = new DataGridView();
-            moduleType = new DataGridViewTextBoxColumn();
-            Inmodel = new DataGridViewTextBoxColumn();
-            selected = new DataGridViewTextBoxColumn();
-            Assigned = new DataGridViewTextBoxColumn();
-            Check = new DataGridViewTextBoxColumn();
             tabControl1 = new TabControl();
             tabPage1 = new TabPage();
             progressBar1 = new ProgressBar();
             loadButton = new Button();
             lblLastLoadTime = new Label();
             availableModuleTable = new DataGridView();
+            moduleId = new DataGridViewTextBoxColumn();
+            moduleTypeId = new DataGridViewTextBoxColumn();
+            productionDate = new DataGridViewTextBoxColumn();
+            status = new DataGridViewTextBoxColumn();
+            currentLocationId = new DataGridViewTextBoxColumn();
+            useCycle = new DataGridViewTextBoxColumn();
+            carbonCredits = new DataGridViewTextBoxColumn();
+            carbonLoads = new DataGridViewTextBoxColumn();
+            carbon_production_last = new DataGridViewTextBoxColumn();
+            carbon_disposal_last = new DataGridViewTextBoxColumn();
+            select = new DataGridViewCheckBoxColumn();
             tabPage2 = new TabPage();
             selectedModuleTable = new DataGridView();
             dataGridViewTextBoxColumn1 = new DataGridViewTextBoxColumn();
@@ -75,17 +81,11 @@
             button6 = new Button();
             button7 = new Button();
             panel4 = new Panel();
-            moduleId = new DataGridViewTextBoxColumn();
-            moduleTypeId = new DataGridViewTextBoxColumn();
-            productionDate = new DataGridViewTextBoxColumn();
-            status = new DataGridViewTextBoxColumn();
-            currentLocationId = new DataGridViewTextBoxColumn();
-            useCycle = new DataGridViewTextBoxColumn();
-            carbonCredits = new DataGridViewTextBoxColumn();
-            carbonLoads = new DataGridViewTextBoxColumn();
-            carbon_production_last = new DataGridViewTextBoxColumn();
-            carbon_disposal_last = new DataGridViewTextBoxColumn();
-            select = new DataGridViewCheckBoxColumn();
+            moduleType = new DataGridViewTextBoxColumn();
+            Inmodel = new DataGridViewTextBoxColumn();
+            selected = new DataGridViewTextBoxColumn();
+            Check = new DataGridViewTextBoxColumn();
+            Assigned = new DataGridViewTextBoxColumn();
             ((System.ComponentModel.ISupportInitialize)moduleQuantity).BeginInit();
             tabControl1.SuspendLayout();
             tabPage1.SuspendLayout();
@@ -116,7 +116,7 @@
             moduleQuantity.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             moduleQuantity.BorderStyle = BorderStyle.Fixed3D;
             moduleQuantity.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            moduleQuantity.Columns.AddRange(new DataGridViewColumn[] { moduleType, Inmodel, selected, Assigned, Check });
+            moduleQuantity.Columns.AddRange(new DataGridViewColumn[] { moduleType, Inmodel, selected, Check, Assigned });
             moduleQuantity.Dock = DockStyle.Fill;
             moduleQuantity.Location = new Point(10, 26);
             moduleQuantity.Margin = new Padding(3, 4, 3, 4);
@@ -132,52 +132,6 @@
             moduleQuantity.RowTemplate.Height = 23;
             moduleQuantity.Size = new Size(639, 242);
             moduleQuantity.TabIndex = 3;
-            // 
-            // moduleType
-            // 
-            moduleType.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            moduleType.DefaultCellStyle = dataGridViewCellStyle2;
-            moduleType.DividerWidth = 1;
-            moduleType.HeaderText = "Module Type";
-            moduleType.MinimumWidth = 10;
-            moduleType.Name = "moduleType";
-            moduleType.ReadOnly = true;
-            moduleType.Resizable = DataGridViewTriState.True;
-            // 
-            // Inmodel
-            // 
-            Inmodel.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            Inmodel.DividerWidth = 1;
-            Inmodel.HeaderText = "In Model";
-            Inmodel.Name = "Inmodel";
-            Inmodel.ReadOnly = true;
-            // 
-            // selected
-            // 
-            selected.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            selected.DividerWidth = 1;
-            selected.HeaderText = "Selected";
-            selected.Name = "selected";
-            selected.ReadOnly = true;
-            // 
-            // Assigned
-            // 
-            Assigned.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            Assigned.DividerWidth = 1;
-            Assigned.HeaderText = "Assigned";
-            Assigned.Name = "Assigned";
-            Assigned.ReadOnly = true;
-            Assigned.Resizable = DataGridViewTriState.True;
-            // 
-            // Check
-            // 
-            Check.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            Check.DividerWidth = 1;
-            Check.HeaderText = "Check";
-            Check.Name = "Check";
-            Check.ReadOnly = true;
-            Check.Resizable = DataGridViewTriState.True;
             // 
             // tabControl1
             // 
@@ -257,6 +211,109 @@
             availableModuleTable.Size = new Size(1332, 239);
             availableModuleTable.TabIndex = 4;
             availableModuleTable.CellContentClick += availableModuleTable_CellContentClick;
+            // 
+            // moduleId
+            // 
+            moduleId.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            moduleId.FillWeight = 20F;
+            moduleId.HeaderText = "Module ID";
+            moduleId.MinimumWidth = 10;
+            moduleId.Name = "moduleId";
+            moduleId.ReadOnly = true;
+            moduleId.Resizable = DataGridViewTriState.False;
+            // 
+            // moduleTypeId
+            // 
+            moduleTypeId.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            moduleTypeId.DividerWidth = 1;
+            moduleTypeId.FillWeight = 15F;
+            moduleTypeId.HeaderText = "Module Type";
+            moduleTypeId.Name = "moduleTypeId";
+            moduleTypeId.ReadOnly = true;
+            moduleTypeId.Resizable = DataGridViewTriState.False;
+            moduleTypeId.Width = 75;
+            // 
+            // productionDate
+            // 
+            productionDate.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            productionDate.FillWeight = 24.1624355F;
+            productionDate.HeaderText = "Production Date";
+            productionDate.Name = "productionDate";
+            productionDate.ReadOnly = true;
+            productionDate.Resizable = DataGridViewTriState.False;
+            // 
+            // status
+            // 
+            status.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            status.DividerWidth = 1;
+            status.FillWeight = 24.1624355F;
+            status.HeaderText = "Status";
+            status.Name = "status";
+            status.ReadOnly = true;
+            status.Resizable = DataGridViewTriState.False;
+            // 
+            // currentLocationId
+            // 
+            currentLocationId.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            currentLocationId.FillWeight = 69.03553F;
+            currentLocationId.HeaderText = "Current Location ID";
+            currentLocationId.Name = "currentLocationId";
+            currentLocationId.ReadOnly = true;
+            currentLocationId.Resizable = DataGridViewTriState.False;
+            // 
+            // useCycle
+            // 
+            useCycle.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            useCycle.FillWeight = 17.2588825F;
+            useCycle.HeaderText = "Use Cycle";
+            useCycle.Name = "useCycle";
+            useCycle.ReadOnly = true;
+            useCycle.Resizable = DataGridViewTriState.False;
+            useCycle.Width = 50;
+            // 
+            // carbonCredits
+            // 
+            carbonCredits.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            carbonCredits.FillWeight = 35F;
+            carbonCredits.HeaderText = "Carbon Credits";
+            carbonCredits.Name = "carbonCredits";
+            carbonCredits.ReadOnly = true;
+            carbonCredits.Resizable = DataGridViewTriState.False;
+            // 
+            // carbonLoads
+            // 
+            carbonLoads.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            carbonLoads.FillWeight = 35F;
+            carbonLoads.HeaderText = "Carbon Loads";
+            carbonLoads.Name = "carbonLoads";
+            carbonLoads.ReadOnly = true;
+            carbonLoads.Resizable = DataGridViewTriState.False;
+            // 
+            // carbon_production_last
+            // 
+            carbon_production_last.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            carbon_production_last.FillWeight = 35F;
+            carbon_production_last.HeaderText = "Production Impact for Last Cycle";
+            carbon_production_last.Name = "carbon_production_last";
+            carbon_production_last.ReadOnly = true;
+            carbon_production_last.Resizable = DataGridViewTriState.False;
+            // 
+            // carbon_disposal_last
+            // 
+            carbon_disposal_last.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            carbon_disposal_last.FillWeight = 35F;
+            carbon_disposal_last.HeaderText = "Disposal Impact for Last Cycle";
+            carbon_disposal_last.Name = "carbon_disposal_last";
+            carbon_disposal_last.ReadOnly = true;
+            carbon_disposal_last.Resizable = DataGridViewTriState.False;
+            // 
+            // select
+            // 
+            select.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            select.FillWeight = 13.8071051F;
+            select.HeaderText = "Select";
+            select.Name = "select";
+            select.Width = 75;
             // 
             // tabPage2
             // 
@@ -442,6 +499,7 @@
             tabControl2.SelectedIndex = 0;
             tabControl2.Size = new Size(682, 242);
             tabControl2.TabIndex = 6;
+            tabControl2.Selecting += tabControl2_Selecting;
             // 
             // tabPage3
             // 
@@ -499,6 +557,7 @@
             // 
             endProjectInfoTable.AllowUserToAddRows = false;
             endProjectInfoTable.AllowUserToDeleteRows = false;
+            endProjectInfoTable.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
             endProjectInfoTable.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             endProjectInfoTable.ColumnHeadersVisible = false;
             endProjectInfoTable.Dock = DockStyle.Fill;
@@ -586,108 +645,51 @@
             panel4.Size = new Size(1417, 50);
             panel4.TabIndex = 12;
             // 
-            // moduleId
+            // moduleType
             // 
-            moduleId.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            moduleId.FillWeight = 20F;
-            moduleId.HeaderText = "Module ID";
-            moduleId.MinimumWidth = 10;
-            moduleId.Name = "moduleId";
-            moduleId.ReadOnly = true;
-            moduleId.Resizable = DataGridViewTriState.False;
+            moduleType.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            moduleType.DefaultCellStyle = dataGridViewCellStyle2;
+            moduleType.DividerWidth = 1;
+            moduleType.HeaderText = "Module Type";
+            moduleType.MinimumWidth = 10;
+            moduleType.Name = "moduleType";
+            moduleType.ReadOnly = true;
+            moduleType.Resizable = DataGridViewTriState.True;
             // 
-            // moduleTypeId
+            // Inmodel
             // 
-            moduleTypeId.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            moduleTypeId.DividerWidth = 1;
-            moduleTypeId.FillWeight = 15F;
-            moduleTypeId.HeaderText = "Module Type";
-            moduleTypeId.Name = "moduleTypeId";
-            moduleTypeId.ReadOnly = true;
-            moduleTypeId.Resizable = DataGridViewTriState.False;
-            moduleTypeId.Width = 75;
+            Inmodel.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            Inmodel.DividerWidth = 1;
+            Inmodel.HeaderText = "In Model";
+            Inmodel.Name = "Inmodel";
+            Inmodel.ReadOnly = true;
             // 
-            // productionDate
+            // selected
             // 
-            productionDate.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            productionDate.FillWeight = 24.1624355F;
-            productionDate.HeaderText = "Production Date";
-            productionDate.Name = "productionDate";
-            productionDate.ReadOnly = true;
-            productionDate.Resizable = DataGridViewTriState.False;
+            selected.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            selected.DividerWidth = 1;
+            selected.HeaderText = "Selected";
+            selected.Name = "selected";
+            selected.ReadOnly = true;
             // 
-            // status
+            // Check
             // 
-            status.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            status.DividerWidth = 1;
-            status.FillWeight = 24.1624355F;
-            status.HeaderText = "Status";
-            status.Name = "status";
-            status.ReadOnly = true;
-            status.Resizable = DataGridViewTriState.False;
+            Check.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            Check.DividerWidth = 1;
+            Check.HeaderText = "Check";
+            Check.Name = "Check";
+            Check.ReadOnly = true;
+            Check.Resizable = DataGridViewTriState.True;
             // 
-            // currentLocationId
+            // Assigned
             // 
-            currentLocationId.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            currentLocationId.FillWeight = 69.03553F;
-            currentLocationId.HeaderText = "Current Location ID";
-            currentLocationId.Name = "currentLocationId";
-            currentLocationId.ReadOnly = true;
-            currentLocationId.Resizable = DataGridViewTriState.False;
-            // 
-            // useCycle
-            // 
-            useCycle.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            useCycle.FillWeight = 17.2588825F;
-            useCycle.HeaderText = "Use Cycle";
-            useCycle.Name = "useCycle";
-            useCycle.ReadOnly = true;
-            useCycle.Resizable = DataGridViewTriState.False;
-            useCycle.Width = 50;
-            // 
-            // carbonCredits
-            // 
-            carbonCredits.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            carbonCredits.FillWeight = 35F;
-            carbonCredits.HeaderText = "Carbon Credits";
-            carbonCredits.Name = "carbonCredits";
-            carbonCredits.ReadOnly = true;
-            carbonCredits.Resizable = DataGridViewTriState.False;
-            // 
-            // carbonLoads
-            // 
-            carbonLoads.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            carbonLoads.FillWeight = 35F;
-            carbonLoads.HeaderText = "Carbon Loads";
-            carbonLoads.Name = "carbonLoads";
-            carbonLoads.ReadOnly = true;
-            carbonLoads.Resizable = DataGridViewTriState.False;
-            // 
-            // carbon_production_last
-            // 
-            carbon_production_last.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            carbon_production_last.FillWeight = 35F;
-            carbon_production_last.HeaderText = "Production Impact for Last Cycle";
-            carbon_production_last.Name = "carbon_production_last";
-            carbon_production_last.ReadOnly = true;
-            carbon_production_last.Resizable = DataGridViewTriState.False;
-            // 
-            // carbon_disposal_last
-            // 
-            carbon_disposal_last.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            carbon_disposal_last.FillWeight = 35F;
-            carbon_disposal_last.HeaderText = "Disposal Impact for Last Cycle";
-            carbon_disposal_last.Name = "carbon_disposal_last";
-            carbon_disposal_last.ReadOnly = true;
-            carbon_disposal_last.Resizable = DataGridViewTriState.False;
-            // 
-            // select
-            // 
-            select.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            select.FillWeight = 13.8071051F;
-            select.HeaderText = "Select";
-            select.Name = "select";
-            select.Width = 75;
+            Assigned.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            Assigned.DividerWidth = 1;
+            Assigned.HeaderText = "Assigned";
+            Assigned.Name = "Assigned";
+            Assigned.ReadOnly = true;
+            Assigned.Resizable = DataGridViewTriState.True;
             // 
             // Mainform
             // 
@@ -742,11 +744,7 @@
         private TabPage tabPage4;
         private Panel panel3;
         private Button applyButton;
-        private DataGridViewTextBoxColumn moduleType;
-        private DataGridViewTextBoxColumn Inmodel;
-        private DataGridViewTextBoxColumn selected;
         private DataGridViewTextBoxColumn Assign;
-        private DataGridViewTextBoxColumn Check;
         private GroupBox groupBox2;
         private Button loadButton;
         private Button confirmEnd;
@@ -762,7 +760,6 @@
         private DataGridViewTextBoxColumn carbon_credits;
         private DataGridViewTextBoxColumn carbon_loads;
         private Label lblLastLoadTime;
-        private DataGridViewTextBoxColumn Assigned;
         private DataGridViewTextBoxColumn moduleId;
         private DataGridViewTextBoxColumn moduleTypeId;
         private DataGridViewTextBoxColumn productionDate;
@@ -790,6 +787,11 @@
         private GroupBox groupBox4;
         private DataGridView endProjectInfoTable;
         private DataGridViewTextBoxColumn currentLocationId;
+        private DataGridViewTextBoxColumn moduleType;
+        private DataGridViewTextBoxColumn Inmodel;
+        private DataGridViewTextBoxColumn selected;
+        private DataGridViewTextBoxColumn Check;
+        private DataGridViewTextBoxColumn Assigned;
     }
 }
 

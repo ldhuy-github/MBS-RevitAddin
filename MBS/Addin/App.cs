@@ -25,21 +25,12 @@ namespace MBS
                     Assembly.GetExecutingAssembly().Location,
                     "MBS.OpenUICommand");
 
-                //// Create a test button
-                //PushButtonData pullStatusButtonData = new PushButtonData(
-                //    "PullStatus",
-                //    "Pull Status",
-                //    Assembly.GetExecutingAssembly().Location,
-                //    "MBS.PullStatusCommand"
-                //    );
 
-                // Create push button based on button data
-                //PushButton pullStatusButton = (PushButton)ribbonPanel.AddItem(pullStatusButtonData);
+                // Create push button based on button data       
                 PushButton pushButton = (PushButton)ribbonPanel.AddItem(buttonData);
 
 
-                // Set logo image for the button
-                //pullStatusButton.LargeImage = ResourceImage.GetImageSource("apple-logo_icon-icons.com_73680.png");
+                // Set logo image for the button                
                 pushButton.LargeImage = ResourceImage.GetImageSource("MBS-Logo-32x32.png");                
             }
             catch (Exception e)

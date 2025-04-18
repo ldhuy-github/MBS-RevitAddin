@@ -20,7 +20,7 @@ namespace MBS.ui
                 {
                     Name = "Member",
                     HeaderText = "Member",
-                    Width = 200,
+                    Width = 150,
                     //AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
                 };
                 var valueColumn = new DataGridViewTextBoxColumn
@@ -32,55 +32,42 @@ namespace MBS.ui
                 projectInfoTable.Columns.Add(memberColumn);
                 projectInfoTable.Columns.Add(valueColumn);
 
+                // Style helper for value cells
+                DataGridViewCellStyle readOnlyCellStyle = new DataGridViewCellStyle
+                {
+                    //BackColor = SystemColors.Control,
+                    ForeColor = Color.Gray,
+                };
+                DataGridViewCellStyle editableCellStyle = new DataGridViewCellStyle
+                {
+                    //BackColor = SystemColors.Control,
+                    ForeColor = Color.Black,
+                };
+
                 // Add rows and store their indices
-                int guidRow = projectInfoTable.Rows.Add("Creation GUID", projectInfoModel.CreationGUID);
-                int statusRow = projectInfoTable.Rows.Add("Project Status", projectInfoModel.ProjectStatus);
-                int projectIdRow = projectInfoTable.Rows.Add("Project ID", projectInfoModel.ProjectID);
-                int nameRow = projectInfoTable.Rows.Add("Project Name", projectInfoModel.ProjectName);
-                int addressRow = projectInfoTable.Rows.Add("Location ID", projectInfoModel.LocationID);
+                AddGroupHeader(projectInfoTable, "Start Project Information");
+
+                AddStyledRow(projectInfoTable, "Creation GUID", projectInfoModel.CreationGUID, false, readOnlyCellStyle);
+                AddStyledRow(projectInfoTable, "Project Status", projectInfoModel.ProjectStatus, false, readOnlyCellStyle);
+                AddStyledRow(projectInfoTable, "Project ID", projectInfoModel.ProjectID, false, readOnlyCellStyle);
+                AddStyledRow(projectInfoTable, "Project Name", projectInfoModel.ProjectName, false, readOnlyCellStyle);
+                AddStyledRow(projectInfoTable, "Location ID", projectInfoModel.LocationID, false, readOnlyCellStyle);
+
                 // Handle start date logic
-                int startDateRow;
-                if (string.IsNullOrEmpty(projectInfoModel.ProjectStartDate))
-                {
-                    startDateRow = projectInfoTable.Rows.Add("Project Start Date", "Please input yyyy-mm-dd");
-                }
-                else
-                {
-                    startDateRow = projectInfoTable.Rows.Add("Project Start Date", projectInfoModel.ProjectStartDate);
-                }
-                int creditsRow = projectInfoTable.Rows.Add("Total Carbon Credits", projectInfoModel.TotalCarbonCredits.ToString());
-                int loadsRow = projectInfoTable.Rows.Add("Total Carbon Loads", projectInfoModel.TotalCarbonLoads.ToString());
-
-                // Style cells
-                foreach (DataGridViewRow row in projectInfoTable.Rows)
-                {
-                    var memberCell = row.Cells[0];
-                    var valueCell = row.Cells[1];
-                    string memberLabel = memberCell.Value?.ToString();
-
-                    // Always make member column read-only
-                    memberCell.ReadOnly = true;
-                    memberCell.Style.BackColor = Color.White;
-                    memberCell.ToolTipText = "Read-only";
-
-                    // Make start date editable or not
-                    if (memberLabel == "Project Start Date")
-                    {
-                        bool isEditable = string.IsNullOrEmpty(projectInfoModel.ProjectStartDate);
-                        valueCell.ReadOnly = !isEditable;
-                        valueCell.Style.BackColor = isEditable ? Color.White : SystemColors.Control;
-                        valueCell.Style.ForeColor = isEditable ? Color.Black : Color.Gray;
-                        valueCell.ToolTipText = isEditable ? "Editable" : "Read-only";
-                    }
-                    else
-                    {
-                        // All other Value cells are read-only
-                        valueCell.ReadOnly = true;
-                        valueCell.Style.BackColor = SystemColors.Control;
-                        valueCell.Style.ForeColor = Color.Gray;
-                        valueCell.ToolTipText = "Read-only";
-                    }
-                }
+                AddProjectInfoRow(projectInfoTable, "Project Start Date", projectInfoModel.ProjectStartDate, "Please input yyyy-mm-dd", editableCellStyle, readOnlyCellStyle);
+                //if (string.IsNullOrEmpty(projectInfoModel.ProjectStartDate))
+                //{
+                //    AddStyledRow(projectInfoTable, "Project Start Date", "Please input yyyy-mm-dd", true, editableCellStyle);
+                    
+                //}
+                //else
+                //{
+                //    AddStyledRow(projectInfoTable, "Project Start Date", projectInfoModel.ProjectStartDate, false, readOnlyCellStyle);
+                //}
+                
+                AddGroupHeader(projectInfoTable, "Environmental impacts in Modular Construction area");
+                AddStyledRow(projectInfoTable, "Total Carbon Credits", projectInfoModel.TotalCarbonCredits.ToString(), false, readOnlyCellStyle);
+                AddStyledRow(projectInfoTable, "Total Carbon Loads", projectInfoModel.TotalCarbonLoads.ToString(), false, readOnlyCellStyle);
             }
             catch (Exception ex)
             {
@@ -101,7 +88,7 @@ namespace MBS.ui
                 {
                     Name = "Member",
                     HeaderText = "Member",
-                    Width = 200,
+                    Width = 150,
                     //AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
                 };
                 var valueColumn = new DataGridViewTextBoxColumn
@@ -113,26 +100,87 @@ namespace MBS.ui
                 endProjectInfoTable.Columns.Add(memberColumn);
                 endProjectInfoTable.Columns.Add(valueColumn);
 
-                // Add project information to the End Project table
-                int endDateRow;
-                if (string.IsNullOrEmpty(projectInfoModel.ProjectEndDate))
-                {
-                    endDateRow = endProjectInfoTable.Rows.Add("Project End Date", "Please input yyyy-mm-dd");
-                }
-                else
-                {
-                    endDateRow = endProjectInfoTable.Rows.Add("Project End Date", projectInfoModel.ProjectEndDate);
-                }
 
-                int destinationRow = endProjectInfoTable.Rows.Add("Module Destination", string.Empty);
-                
-                endProjectInfoTable.Rows.Add("Impacts beyond current system boundary", projectInfoModel.ImpactsBeyondCurrentSystemBoundary);
+                // Style helper for value cells
+                DataGridViewCellStyle readOnlyCellStyle = new DataGridViewCellStyle
+                {
+                    //BackColor = SystemColors.Control,
+                    ForeColor = Color.Gray,
+                };
+                DataGridViewCellStyle editableCellStyle = new DataGridViewCellStyle
+                {
+                    //BackColor = SystemColors.Control,
+                    ForeColor = Color.Black,
+                };
+                // Add project information to the End Project table
+                AddGroupHeader(endProjectInfoTable, "End Project Information");
+
+                // Add value rows using a helper
+                AddProjectInfoRow(endProjectInfoTable, "Project End Date", projectInfoModel.ProjectEndDate, "Please input yyyy-mm-dd", editableCellStyle, readOnlyCellStyle);
+                AddProjectInfoRow(endProjectInfoTable, "Destination Location ID", projectInfoModel.DestinationLocationID, "Please input destination location ID", editableCellStyle, readOnlyCellStyle);
+
+                AddGroupHeader(endProjectInfoTable, "Environmental impacts in Modular Construction area");
+
+                AddProjectInfoRow(endProjectInfoTable, "Distributed carbon credits", projectInfoModel.DistributedCarbonCredits?.ToString(), "Please input carbon credits", editableCellStyle, readOnlyCellStyle);
+                AddProjectInfoRow(endProjectInfoTable, "Distributed carbon loads", projectInfoModel.DistributedCarbonLoads?.ToString(), "Please input carbon loads", editableCellStyle, readOnlyCellStyle);
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"Error initializing End Project Info Table: {ex.Message}", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
+        private static void AddGroupHeader(DataGridView dgv, string header)
+        {
+            int rowIndex = dgv.Rows.Add(header);
+            var row = dgv.Rows[rowIndex];
+            row.DefaultCellStyle.BackColor = Color.LightGray;
+            row.DefaultCellStyle.Font = new Font(dgv.Font, FontStyle.Bold);
+            row.ReadOnly = true;
+            row.Cells[0].Style.WrapMode = DataGridViewTriState.True;
+            row.Cells[1].Value = ""; // Clear value cell
+
+            dgv.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+        }
+
+        private static void AddStyledRow(DataGridView dgv, string member, string value, bool valueCellEnabled, DataGridViewCellStyle? customStyle = null)
+        {
+            int rowIndex = dgv.Rows.Add(member, value);
+            var row = dgv.Rows[rowIndex];
+
+            // Always make the "Member" column read-only
+            row.Cells[0].ReadOnly = true;
+
+            // Set whether "Value" column is editable
+            var valueCell = row.Cells[1];
+            valueCell.ReadOnly = !valueCellEnabled;
+
+            // Set style (use custom or default based on enabled state)
+            if (customStyle != null)
+            {
+                valueCell.Style = customStyle;
+            }
+            else
+            {
+                valueCell.Style.BackColor = valueCellEnabled ? Color.White : Color.FromArgb(240, 240, 240);
+                valueCell.Style.ForeColor = SystemColors.ControlText;
+            }
+        }
+
+        /// <summary>
+        /// Adds a row to the DataGridView depending on whether the value is null/empty or not.
+        /// </summary>
+        private static void AddProjectInfoRow(DataGridView table, string label, string? value, string placeholder, DataGridViewCellStyle editableStyle, DataGridViewCellStyle readOnlyStyle)
+        {
+            bool isEditable = string.IsNullOrEmpty(value);
+            string displayValue = isEditable ? placeholder : value;
+            DataGridViewRow row = new DataGridViewRow();
+            row.CreateCells(table, label, displayValue);
+            row.Cells[1].ReadOnly = !isEditable;
+            row.Cells[1].Style = isEditable ? editableStyle : readOnlyStyle;
+            table.Rows.Add(row);
+        }
+
 
         #region Validate Date format
         public static bool IsValidDateFormat(DataGridView table, string labelName, out string errorMessage, out DateTime parsedDate)

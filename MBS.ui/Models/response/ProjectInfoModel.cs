@@ -19,9 +19,9 @@ namespace MBS.ui
         public double TotalCarbonLoads { get; set; }
         //public double 
         public string ProjectEndDate { get; set; }
-        public string StorageID { get; set; }
-        public string StorageLocation { get; set; }
-        public string ImpactsBeyondCurrentSystemBoundary { get; set; }
+        public string DestinationLocationID { get; set; }
+        public double? DistributedCarbonCredits { get; set; }
+        public double? DistributedCarbonLoads { get; set; }
 
         // Property to store a list of module types
         public List<ModuleType> ModuleTypes { get; set; } = new List<ModuleType>();

@@ -60,7 +60,7 @@ namespace MBS
                     projectInfo.get_Parameter(BuiltInParameter.PROJECT_ADDRESS).Set(projectInfoModel.LocationID);
                     trans.Commit();
                 }
-                TaskDialog.Show("Success", "Project information parameters updated successfully!");
+                //TaskDialog.Show("Success", "Project information parameters updated successfully!");
             }
             catch (Exception ex)
             {
