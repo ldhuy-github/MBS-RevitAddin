@@ -48,13 +48,20 @@ namespace MBS.ui
                 var projectData = projectList.First();
 
                 // Map API data to ProjectInfoModel
+                //return projectData;
                 return new ProjectInfoModel
                 {
                     ProjectStatus = projectData.ProjectStatus,
                     ProjectID = projectData.ProjectID,
                     ProjectName = projectData.ProjectName,
                     LocationID = projectData.LocationID,
-                    ProjectStartDate = projectData.ProjectStartDate
+                    ProjectStartDate = projectData.ProjectStartDate,
+                    SelectedModuleIds = projectData.SelectedModuleIds,
+                    TotalCarbonCredits = projectData.TotalCarbonCredits,
+                    TotalCarbonLoads = projectData.TotalCarbonLoads,
+                    ProjectEndDate = projectData.ProjectEndDate,
+                    DistributedCarbonCredits = projectData.DistributedCarbonCredits,
+                    DistributedCarbonLoads = projectData.DistributedCarbonLoads,
                 };
             }
             catch (Exception ex)
@@ -184,10 +191,16 @@ namespace MBS.ui
             {
                 selectedModuleIds = selectedModuleIds,
                 projectId = projectInfoModel.ProjectID,
-                installationDate = projectInfoModel.ProjectStartDate.ToString()
+                installationDate = projectInfoModel.ProjectStartDate.ToString(),
+                TotalCarbonCredits = projectInfoModel.TotalCarbonCredits,
+                TotalCarbonLoads = projectInfoModel.TotalCarbonLoads
             };
 
+            
+
             var json = JsonConvert.SerializeObject(payload);
+
+            //MessageBox.Show(json, "Payload Preview", MessageBoxButtons.OK, MessageBoxIcon.Information); // check request body - comment later
             var content = new StringContent(json, Encoding.UTF8, "application/json");
 
             try
@@ -227,7 +240,10 @@ namespace MBS.ui
             {
                 projectId = projectInfoModel.ProjectID,
                 projectEndDate = projectInfoModel.ProjectEndDate,
-                lastCycle = lastCycleModuleIds
+                destinationLocationId = projectInfoModel.DestinationLocationID,
+                lastCycle = lastCycleModuleIds,
+                distributedCarbonCredits = projectInfoModel.DistributedCarbonCredits,
+                distributedCarbonLoads = projectInfoModel.DistributedCarbonLoads,
             };
 
             var json = JsonConvert.SerializeObject(payload);

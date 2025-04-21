@@ -211,6 +211,12 @@ namespace MBS.ui
         #region Module-Use and End-Module-Use panel -> Confirm button logic
         private async void confirmUse_Click(object sender, EventArgs e) /// Confirm button for New Project
         {
+            // Step 0: Calculate and assign carbon credits/loads
+            var (totalCredits, totalLoads) = ModuleHelper.UpdateCarbonCreditsAndLoads(availableModuleTable, projectInfoTable);
+            _projectInfoModel.TotalCarbonCredits = totalCredits;
+            _projectInfoModel.TotalCarbonLoads = totalLoads;
+
+
             // 1. Validate and assign project start date
             if (!NewEndProjectPanelHelper.IsValidDateFormat(projectInfoTable, "Project Start Date", out string errorMessage, out DateTime parsedDate))
             {
@@ -229,7 +235,7 @@ namespace MBS.ui
                 return;
             }
 
-            // 4. Build selected module list
+            // 3. Build selected module list
             _selectedModuleIds.Clear();
 
             foreach (DataGridViewRow row in availableModuleTable.Rows)
@@ -251,7 +257,7 @@ namespace MBS.ui
                 return;
             }
 
-            // 5. Confirm with user before proceeding
+            // 4. Confirm with user before proceeding
             DialogResult confirmResult = MessageBox.Show(
                 "Are you sure you want to proceed with assigning the selected modules to this project?",
                 "Confirm Module Use",
@@ -263,13 +269,7 @@ namespace MBS.ui
             {
                 return; // User canceled, do not call API
             }
-            // 6. Call the async method to POST to API
-            //MessageBox.Show(
-            //    $"Selected modules: {string.Join(", ", _selectedModuleIds)}",
-            //    "API running",
-            //    MessageBoxButtons.OK,
-            //    MessageBoxIcon.Information
-            //);
+            // 5. Call the async method to POST to API
 
             bool success = await APIMethod.ModuleUseAsync(_selectedModuleIds, _projectInfoModel);
 
@@ -307,7 +307,29 @@ namespace MBS.ui
                 _projectInfoModel.ProjectEndDate = parsedDate.ToString("yyyy-MM-dd");
             }
 
-            // Clear and repopulate _lastCycleModuleIds from selectedModuleTable
+            // 2. Assign values from endProjectInfoTable based on label in Cells[0]
+            foreach (DataGridViewRow row in endProjectInfoTable.Rows)
+            {
+                if (row.Cells[0]?.Value is string label && row.Cells[1]?.Value != null)
+                {
+                    switch (label.Trim())
+                    {
+                        case "Destination Location ID":
+                            _projectInfoModel.DestinationLocationID = row.Cells[1].Value.ToString();
+                            break;
+                        case "Distributed carbon credits":
+                            if (float.TryParse(row.Cells[1].Value.ToString(), out float credits))
+                                _projectInfoModel.DistributedCarbonCredits = credits;
+                            break;
+                        case "Distributed carbon loads":
+                            if (float.TryParse(row.Cells[1].Value.ToString(), out float loads))
+                                _projectInfoModel.DistributedCarbonLoads = loads;
+                            break;
+                    }
+                }
+            }
+
+            // 3. Clear and repopulate _lastCycleModuleIds from selectedModuleTable
             _lastCycleModuleIds.Clear();
 
             foreach (DataGridViewRow row in selectedModuleTable.Rows)

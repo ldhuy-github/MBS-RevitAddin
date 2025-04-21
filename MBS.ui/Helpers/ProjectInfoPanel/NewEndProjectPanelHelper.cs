@@ -20,7 +20,7 @@ namespace MBS.ui
                 {
                     Name = "Member",
                     HeaderText = "Member",
-                    Width = 150,
+                    Width = 300,
                     //AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
                 };
                 var valueColumn = new DataGridViewTextBoxColumn
@@ -55,19 +55,11 @@ namespace MBS.ui
 
                 // Handle start date logic
                 AddProjectInfoRow(projectInfoTable, "Project Start Date", projectInfoModel.ProjectStartDate, "Please input yyyy-mm-dd", editableCellStyle, readOnlyCellStyle);
-                //if (string.IsNullOrEmpty(projectInfoModel.ProjectStartDate))
-                //{
-                //    AddStyledRow(projectInfoTable, "Project Start Date", "Please input yyyy-mm-dd", true, editableCellStyle);
-                    
-                //}
-                //else
-                //{
-                //    AddStyledRow(projectInfoTable, "Project Start Date", projectInfoModel.ProjectStartDate, false, readOnlyCellStyle);
-                //}
+                
                 
                 AddGroupHeader(projectInfoTable, "Environmental impacts in Modular Construction area");
-                AddStyledRow(projectInfoTable, "Total Carbon Credits", projectInfoModel.TotalCarbonCredits.ToString(), false, readOnlyCellStyle);
-                AddStyledRow(projectInfoTable, "Total Carbon Loads", projectInfoModel.TotalCarbonLoads.ToString(), false, readOnlyCellStyle);
+                AddStyledRow(projectInfoTable, "Carbon Savings (Credits) from reusing modules", projectInfoModel.TotalCarbonCredits.ToString(), false, readOnlyCellStyle); // edit name in UpdateCarbonCreditsAndLoads method
+                AddStyledRow(projectInfoTable, "Carbon Savings (Loads) from reusing modules", projectInfoModel.TotalCarbonLoads.ToString(), false, readOnlyCellStyle); // edit name in UpdateCarbonCreditsAndLoads method
             }
             catch (Exception ex)
             {
@@ -117,7 +109,10 @@ namespace MBS.ui
 
                 // Add value rows using a helper
                 AddProjectInfoRow(endProjectInfoTable, "Project End Date", projectInfoModel.ProjectEndDate, "Please input yyyy-mm-dd", editableCellStyle, readOnlyCellStyle);
-                AddProjectInfoRow(endProjectInfoTable, "Destination Location ID", projectInfoModel.DestinationLocationID, "Please input destination location ID", editableCellStyle, readOnlyCellStyle);
+                if (projectInfoModel.ProjectStatus != "COMPLETED") // <- this is the condition you want
+                {
+                    AddProjectInfoRow(endProjectInfoTable, "Destination Location ID", projectInfoModel.DestinationLocationID, "Please input destination location ID", editableCellStyle, readOnlyCellStyle);
+                }
 
                 AddGroupHeader(endProjectInfoTable, "Environmental impacts in Modular Construction area");
 
@@ -175,7 +170,7 @@ namespace MBS.ui
             bool isEditable = string.IsNullOrEmpty(value);
             string displayValue = isEditable ? placeholder : value;
             DataGridViewRow row = new DataGridViewRow();
-            row.CreateCells(table, label, displayValue);
+            row.CreateCells(table, label, displayValue);            
             row.Cells[1].ReadOnly = !isEditable;
             row.Cells[1].Style = isEditable ? editableStyle : readOnlyStyle;
             table.Rows.Add(row);

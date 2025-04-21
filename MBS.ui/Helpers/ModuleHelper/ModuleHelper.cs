@@ -124,7 +124,37 @@ namespace MBS.ui
 
 
         #region 4. Update carbon credits and loads 
-        public static void UpdateCarbonCreditsAndLoads(DataGridView dtgv, DataGridView projectInfoTable)
+        //public static void UpdateCarbonCreditsAndLoads(DataGridView dtgv, DataGridView projectInfoTable)
+        //{
+        //    double totalCarbonCredits = 0;
+        //    double totalCarbonLoads = 0;
+
+        //    foreach (DataGridViewRow row in dtgv.Rows)
+        //    {
+        //        if (Convert.ToBoolean(row.Cells["select"].Value))
+        //        {
+        //            totalCarbonCredits += Convert.ToDouble(row.Cells["carbonCredits"].Value);
+        //            totalCarbonLoads += Convert.ToDouble(row.Cells["carbonLoads"].Value);
+        //        }
+        //    }
+
+        //    // Update the "Total Carbon Credits" and "Total Carbon Loads" rows
+        //    foreach (DataGridViewRow row in projectInfoTable.Rows)
+        //    {
+        //        if (row.Cells["Member"].Value.ToString() == "Carbon Savings (Credits) from reusing modules")
+        //        {
+        //            row.Cells["Value"].Value = totalCarbonCredits.ToString();
+        //        }
+        //        else if (row.Cells["Member"].Value.ToString() == "Carbon Savings (Loads) from reusing modules")
+        //        {
+        //            row.Cells["Value"].Value = totalCarbonLoads.ToString();
+        //        }
+        //    }
+        //}
+
+        public static (double totalCarbonCredits, double totalCarbonLoads) UpdateCarbonCreditsAndLoads(
+            DataGridView dtgv,
+            DataGridView projectInfoTable)
         {
             double totalCarbonCredits = 0;
             double totalCarbonLoads = 0;
@@ -138,19 +168,22 @@ namespace MBS.ui
                 }
             }
 
-            // Update the "Total Carbon Credits" and "Total Carbon Loads" rows
+            // Update the "Total Carbon Credits" and "Total Carbon Loads" rows visually
             foreach (DataGridViewRow row in projectInfoTable.Rows)
             {
-                if (row.Cells["Member"].Value.ToString() == "Total Carbon Credits")
+                if (row.Cells["Member"].Value.ToString() == "Carbon Savings (Credits) from reusing modules")
                 {
                     row.Cells["Value"].Value = totalCarbonCredits.ToString();
                 }
-                else if (row.Cells["Member"].Value.ToString() == "Total Carbon Loads")
+                else if (row.Cells["Member"].Value.ToString() == "Carbon Savings (Loads) from reusing modules")
                 {
                     row.Cells["Value"].Value = totalCarbonLoads.ToString();
                 }
             }
+
+            return (totalCarbonCredits, totalCarbonLoads);
         }
+
         #endregion
 
         #region 5. Check and update the check cell based on Inmodel and selected columns -> Reset Check Column if Data is reload.

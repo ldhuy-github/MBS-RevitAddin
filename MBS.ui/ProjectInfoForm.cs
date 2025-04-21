@@ -139,6 +139,7 @@ namespace MBS.ui
             try
             {
                 var fetchedData = await apiMethod.GetProjectDataAsync(creationGuid);
+                //MessageBox.Show($"{fetchedData.ProjectName}", "Test", MessageBoxButtons.OK);
                 if (fetchedData != null)
                 {
                     ProjectInfo = fetchedData;
