@@ -240,7 +240,7 @@ namespace MBS.ui
             {
                 projectId = projectInfoModel.ProjectID,
                 projectEndDate = projectInfoModel.ProjectEndDate,
-                destinationLocationId = projectInfoModel.DestinationLocationID,
+                //destinationLocationId = projectInfoModel.DestinationLocationID,
                 lastCycle = lastCycleModuleIds,
                 distributedCarbonCredits = projectInfoModel.DistributedCarbonCredits,
                 distributedCarbonLoads = projectInfoModel.DistributedCarbonLoads,

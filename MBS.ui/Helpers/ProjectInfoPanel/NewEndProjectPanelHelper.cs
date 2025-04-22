@@ -109,10 +109,10 @@ namespace MBS.ui
 
                 // Add value rows using a helper
                 AddProjectInfoRow(endProjectInfoTable, "Project End Date", projectInfoModel.ProjectEndDate, "Please input yyyy-mm-dd", editableCellStyle, readOnlyCellStyle);
-                if (projectInfoModel.ProjectStatus != "COMPLETED") // <- this is the condition you want
-                {
-                    AddProjectInfoRow(endProjectInfoTable, "Destination Location ID", projectInfoModel.DestinationLocationID, "Please input destination location ID", editableCellStyle, readOnlyCellStyle);
-                }
+                //if (projectInfoModel.ProjectStatus != "COMPLETED") // <- this is the condition you want
+                //{
+                //    AddProjectInfoRow(endProjectInfoTable, "Destination Location ID", projectInfoModel.DestinationLocationID, "Please input destination location ID", editableCellStyle, readOnlyCellStyle);
+                //}
 
                 AddGroupHeader(endProjectInfoTable, "Environmental impacts in Modular Construction area");
 
@@ -170,7 +170,8 @@ namespace MBS.ui
             bool isEditable = string.IsNullOrEmpty(value);
             string displayValue = isEditable ? placeholder : value;
             DataGridViewRow row = new DataGridViewRow();
-            row.CreateCells(table, label, displayValue);            
+            row.CreateCells(table, label, displayValue);
+            row.Cells[0].ReadOnly = true;
             row.Cells[1].ReadOnly = !isEditable;
             row.Cells[1].Style = isEditable ? editableStyle : readOnlyStyle;
             table.Rows.Add(row);

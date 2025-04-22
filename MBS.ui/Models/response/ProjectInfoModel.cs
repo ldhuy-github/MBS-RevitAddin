@@ -20,7 +20,7 @@ namespace MBS.ui
         public double? TotalCarbonCredits { get; set; }
         public double? TotalCarbonLoads { get; set; }
         public string ProjectEndDate { get; set; }
-        public string DestinationLocationID { get; set; }
+        public string? DestinationLocationID { get; set; }
         public double? DistributedCarbonCredits { get; set; }
         public double? DistributedCarbonLoads { get; set; }
 

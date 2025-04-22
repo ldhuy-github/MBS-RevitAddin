@@ -314,9 +314,10 @@ namespace MBS.ui
                 {
                     switch (label.Trim())
                     {
-                        case "Destination Location ID":
-                            _projectInfoModel.DestinationLocationID = row.Cells[1].Value.ToString();
-                            break;
+                        //case "Destination Location ID":
+                        //    _projectInfoModel.DestinationLocationID = row.Cells[1].Value.ToString();
+                        //    _projectInfoModel.DestinationLocationID = null;
+                        //    break;
                         case "Distributed carbon credits":
                             if (float.TryParse(row.Cells[1].Value.ToString(), out float credits))
                                 _projectInfoModel.DistributedCarbonCredits = credits;
@@ -328,7 +329,6 @@ namespace MBS.ui
                     }
                 }
             }
-
             // 3. Clear and repopulate _lastCycleModuleIds from selectedModuleTable
             _lastCycleModuleIds.Clear();
 
