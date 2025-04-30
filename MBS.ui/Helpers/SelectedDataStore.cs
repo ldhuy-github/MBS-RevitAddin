@@ -1,20 +1,29 @@
-﻿
-namespace MBS.ui
+﻿namespace MBS.ui
 {
     public static class SelectedDataStore
     {
+        #region delete later
         public static List<string> SelectedModuleIds { get; set; } = new List<string>();
         public static Dictionary<string, int> ModuleTypeCounts { get; set; } = new Dictionary<string, int>();
         public static double TotalCarbonCredits { get; set; } = 0;
         public static double TotalCarbonLoads { get; set; } = 0;
+        #endregion
+
+        // Store selections per project
+        private static Dictionary<string, List<string>> ProjectSelectedModuleIds = new();
+        private static Dictionary<string, Dictionary<string, int>> ProjectModuleTypeCounts = new();
+        private static Dictionary<string, double> ProjectTotalCarbonCredits = new();
+        private static Dictionary<string, double> ProjectTotalCarbonLoads = new();
 
         #region Save selected modules
-        public static void SaveSelectedModules(DataGridView data)
+
+
+        public static void SaveSelectedModules(string creationGUID, DataGridView data)
         {
-            SelectedModuleIds.Clear();
-            ModuleTypeCounts.Clear();
-            TotalCarbonCredits = 0;
-            TotalCarbonLoads = 0;
+            ProjectSelectedModuleIds[creationGUID] = new List<string>();
+            ProjectModuleTypeCounts[creationGUID] = new Dictionary<string, int>();
+            ProjectTotalCarbonCredits[creationGUID] = 0;
+            ProjectTotalCarbonLoads[creationGUID] = 0;
 
             foreach (DataGridViewRow row in data.Rows)
             {
@@ -22,24 +31,24 @@ namespace MBS.ui
                 {
                     string moduleId = row.Cells["moduleId"].Value.ToString();
                     string moduleTypeId = row.Cells["moduleTypeId"].Value.ToString();
-                    SelectedModuleIds.Add(moduleId);
+                    ProjectSelectedModuleIds[creationGUID].Add(moduleId);
 
-                    if (ModuleTypeCounts.ContainsKey(moduleTypeId))
+                    if (ProjectModuleTypeCounts[creationGUID].ContainsKey(moduleTypeId))
                     {
-                        ModuleTypeCounts[moduleTypeId]++;
+                        ProjectModuleTypeCounts[creationGUID][moduleTypeId]++;
                     }
                     else
                     {
-                        ModuleTypeCounts[moduleTypeId] = 1;
+                        ProjectModuleTypeCounts[creationGUID][moduleTypeId] = 1;
                     }
 
                     if (row.Cells["carbonCredits"].Value != null)
                     {
-                        TotalCarbonCredits += Convert.ToDouble(row.Cells["carbonCredits"].Value);
+                        ProjectTotalCarbonCredits[creationGUID] += Convert.ToDouble(row.Cells["carbonCredits"].Value);
                     }
                     if (row.Cells["carbonLoads"].Value != null)
                     {
-                        TotalCarbonLoads += Convert.ToDouble(row.Cells["carbonLoads"].Value);
+                        ProjectTotalCarbonLoads[creationGUID] += Convert.ToDouble(row.Cells["carbonLoads"].Value);
                     }
                 }
             }
@@ -47,11 +56,17 @@ namespace MBS.ui
         #endregion
 
         #region Load selected modules
-        public static void LoadSelectedModules(DataGridView availableModuleTable, DataGridView moduleQuantity)
-        {            
+        public static void LoadSelectedModules(string creationGUID, DataGridView availableModuleTable, DataGridView moduleQuantity)
+        {
+            if (!ProjectSelectedModuleIds.ContainsKey(creationGUID))
+            {
+                // No saved data for this project
+                return;
+            }
+
             foreach (DataGridViewRow row in availableModuleTable.Rows)
             {
-                if (SelectedModuleIds.Contains(row.Cells["moduleId"].Value.ToString()))
+                if (ProjectSelectedModuleIds[creationGUID].Contains(row.Cells["moduleId"].Value.ToString()))
                 {
                     row.Cells["select"].Value = true;
                 }
@@ -64,17 +79,15 @@ namespace MBS.ui
             foreach (DataGridViewRow row in moduleQuantity.Rows)
             {
                 string moduleTypeId = row.Cells["moduleType"].Value.ToString();
-                if (ModuleTypeCounts.ContainsKey(moduleTypeId))
+                if (ProjectModuleTypeCounts[creationGUID].ContainsKey(moduleTypeId))
                 {
-                    row.Cells["selected"].Value = ModuleTypeCounts[moduleTypeId];
+                    row.Cells["selected"].Value = ProjectModuleTypeCounts[creationGUID][moduleTypeId];
                 }
                 else
                 {
                     row.Cells["selected"].Value = 0;
                 }
             }
-
-            
         }
         #endregion
 

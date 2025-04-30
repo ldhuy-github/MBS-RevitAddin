@@ -28,7 +28,7 @@ namespace MBS.ui
 
             #region Fetched from database
             // Fetched data table
-            ModuleHelper.LoadInitialData(availableModuleTable, moduleQuantity, _fetchedData);
+            ModuleHelper.LoadInitialData(_projectInfoModel.CreationGUID, availableModuleTable, moduleQuantity, _fetchedData);
 
             // Built-in filter function like Excel
             availableModuleTable.ColumnHeaderMouseClick += AvailableModuleTable_ColumnHeaderMouseClick;
@@ -99,7 +99,7 @@ namespace MBS.ui
             ModuleHelper.LoadDataIntoGrid(availableModuleTable, data);
 
             // Restore selected modules 
-            SelectedDataStore.LoadSelectedModules(availableModuleTable, moduleQuantity);
+            SelectedDataStore.LoadSelectedModules(_projectInfoModel.CreationGUID, availableModuleTable, moduleQuantity);
         }
 
         #region Refresh data function and trigger event
@@ -380,7 +380,7 @@ namespace MBS.ui
         private void applyButton_Click(object sender, EventArgs e) // Apply button
         {
             // Save selected data to the static store
-            SelectedDataStore.SaveSelectedModules(availableModuleTable);
+            SelectedDataStore.SaveSelectedModules(_projectInfoModel.CreationGUID, availableModuleTable);
 
             MessageBox.Show("Selected data has been saved temporarily.", "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
 

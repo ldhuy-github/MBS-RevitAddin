@@ -225,7 +225,7 @@ namespace MBS.ui
         #endregion
 
         #region 6. Load fetched data from API
-        public static void LoadInitialData(DataGridView dtgv, DataGridView moduleQuantity, List<AvailableModule> fetchedData)
+        public static void LoadInitialData(string creationGUID, DataGridView dtgv, DataGridView moduleQuantity, List<AvailableModule> fetchedData)
         {
             if (fetchedData != null)
             {
@@ -233,7 +233,7 @@ namespace MBS.ui
             }
             else
             {
-                SelectedDataStore.LoadSelectedModules(dtgv, moduleQuantity);
+                SelectedDataStore.LoadSelectedModules(creationGUID, dtgv, moduleQuantity);
             }
         }
 
