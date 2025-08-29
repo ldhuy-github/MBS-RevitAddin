@@ -1,74 +1,117 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
-using MBS;
-using MBS.ui;
+﻿using System.Text.Json;
 using Autodesk.Revit.DB;
+using Autodesk.Revit.UI;
+using MBS.ui.Models;
+using TaskDialog = Autodesk.Revit.UI.TaskDialog;
 
 namespace MBS.ui
 {
+
     public partial class Mainform : System.Windows.Forms.Form
     {
-        Document _doc;
-        public Mainform (Document doc)
+        private static List<AvailableModule> _fetchedData; // Make _fetchedData static to persist across instances
+        private List<string> _selectedModuleIds = new List<string>();
+        private List<string> _lastCycleModuleIds = new List<string>();
+
+        private Document _doc;
+        private ExternalCommandData _commandData; // Store the ExternalCommandData
+        private ProjectInfoModel _projectInfoModel;
+        // ✅ Initialize API access
+        APIMethod apiMethod = new APIMethod();
+
+        public Mainform(ExternalCommandData commandData, ProjectInfoModel projectInfoModel)
         {
             InitializeComponent();
-            _doc = doc;
+            _commandData = commandData; // Store the ExternalCommandData
+            _doc = commandData.Application.ActiveUIDocument.Document;
+            _projectInfoModel = projectInfoModel;
+
+            #region Fetched from database
+            // Fetched data table
+            ModuleHelper.LoadInitialData(_projectInfoModel.CreationGUID, availableModuleTable, moduleQuantity, _fetchedData);
+
+            // Built-in filter function like Excel
+            availableModuleTable.ColumnHeaderMouseClick += AvailableModuleTable_ColumnHeaderMouseClick;
+            #endregion
+
+            #region New and End Project panel
+            NewEndProjectPanelHelper.InitializeNewProjectInfoTable(projectInfoTable, _projectInfoModel);
+            NewEndProjectPanelHelper.InitializeEndProjectInfoTable(endProjectInfoTable, _projectInfoModel);
+
+            #endregion
+
+            // Handle the CellValueChanged and CurrentCellDirtyStateChanged events
+            availableModuleTable.CellValueChanged += AvailableModuleTable_CellValueChanged;
+            availableModuleTable.CurrentCellDirtyStateChanged += AvailableModuleTable_CurrentCellDirtyStateChanged;
+
+            // Populate moduleQuantity DataGridView with RevitLinkType data
+            ModuleHelper.PopulateModuleQuantityByCreationGUID(moduleQuantity, _doc);
+
+            // Apply behavior based on project status
+            switch (_projectInfoModel.ProjectStatus)
+            {
+                case "IN_USE":
+                case "COMPLETED":
+                    loadButton.Enabled = false;
+                    allowTabSwitch = true;
+                    tabControl1.SelectedTab = tabPage2;
+                    allowTabSwitch = false;
+                    confirmUse.Enabled = false;
+
+                    // ✅ Load selected modules via ModuleHelper
+                    _ = LoadSelectedModulesToTableAsync();
+
+                    // Built-in filter function like Excel
+                    selectedModuleTable.ColumnHeaderMouseClick += UsedModuleTable_ColumnHeaderMouseClick;
+
+                    if (_projectInfoModel.ProjectStatus == "COMPLETED")
+                    {
+                        confirmEnd.Enabled = false;
+
+                        // Make checkbox and lastCycle columns read-only
+                        dataGridViewCheckBoxColumn1.ReadOnly = true;
+                        lastCycle.ReadOnly = true;
+                        selectedModuleTable.DefaultCellStyle.BackColor = SystemColors.Control;
+
+                    }
+                    break;
+
+                case "CANCELED":
+                    loadButton.Enabled = false;
+                    confirmUse.Enabled = false;
+                    confirmEnd.Enabled = false;
+                    break;
+
+                case "IN_DESIGN":
+                default:
+                    // Check and update the check cells
+                    ModuleHelper.CheckAndUpdateCells(moduleQuantity);
+                    // Register selection blocking behavior
+                    NewEndProjectPanelHelper.HandleSelectionBlocking(availableModuleTable, moduleQuantity);
+                    // Default behavior — do nothing
+                    break;
+            }
+
         }
-        
-        //public Mainform(List<AvailableModule> data)
-        //{
-        //    InitializeComponent();
-        //    LoadDataIntoGrid(data);
-
-        //    // Handle the CellValueChanged and CurrentCellDirtyStateChanged events
-        //    availableModuleTable.CellValueChanged += AvailableModuleTable_CellValueChanged;
-        //    availableModuleTable.CurrentCellDirtyStateChanged += AvailableModuleTable_CurrentCellDirtyStateChanged;
-
-        //    // Add sample data to moduleQuantity DataGridView
-        //    ModuleHelper.AddSample(moduleQuantity);
-
-        //    // Load selected data when the form is loaded
-        //    SelectedDataStore.LoadSelectedModules(availableModuleTable, moduleQuantity, label10, label11);
-        //}
 
         private void LoadDataIntoGrid(List<AvailableModule> data)
         {
-            if (data == null) return;
-
-            // Clear existing rows 
-            availableModuleTable.Rows.Clear();
-
-            // Map data to DataGridView rows 
-            foreach (var item in data)
-            {
-                availableModuleTable.Rows.Add(
-                    item.module_id,
-                    item.module_type_id,
-                    item.production_year.ToString("yyyy-MM-dd"),
-                    item.production_date.ToString("yyyy-MM-dd"),
-                    item.status,
-                    item.location_id,
-                    item.last_update.ToString("yyyy-MM-dd HH:mm:ss"),
-                    item.last_updated_by,
-                    item.installation_date?.ToString("yyyy-MM-dd"),
-                    item.disassembly_date?.ToString("yyyy-MM-dd"),
-                    item.use_period?.ToString("yyyy-MM-dd"),
-                    item.carbon_credits,
-                    item.carbon_loads,
-                    false // Assuming 'Select' is a checkbox column, initialize it to false
-                );
-            }
+            ModuleHelper.LoadDataIntoGrid(availableModuleTable, data);
 
             // Restore selected modules 
-            SelectedDataStore.LoadSelectedModules(availableModuleTable, moduleQuantity, label10, label11);
+            SelectedDataStore.LoadSelectedModules(_projectInfoModel.CreationGUID, availableModuleTable, moduleQuantity);
         }
+
+        #region Refresh data function and trigger event
+        private async void LoadData()
+        {
+            _fetchedData = await ModuleHelper.LoadData(availableModuleTable, moduleQuantity, progressBar1, lblLastLoadTime);
+        }
+        private void loadButton_Click(object sender, EventArgs e)
+        {
+            LoadData();
+        }
+        #endregion
 
         private void AvailableModuleTable_CurrentCellDirtyStateChanged(object sender, EventArgs e)
         {
@@ -83,47 +126,65 @@ namespace MBS.ui
             if (e.ColumnIndex == availableModuleTable.Columns["select"].Index)
             {
                 ModuleHelper.UpdateModuleTypeCount(availableModuleTable, moduleQuantity);
-                ModuleHelper.UpdateCarbonCreditsAndLoads(availableModuleTable, label10, label11);
+                ModuleHelper.UpdateCarbonCreditsAndLoads(availableModuleTable, projectInfoTable);
                 applyButton.Enabled = true; // Enable the Apply button on change
+
+                // Check and update the check cells
+                ModuleHelper.CheckAndUpdateCells(moduleQuantity);
             }
-        }
-
-        private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
-        {
-
-        }
-
-        private void groupBox1_Enter(object sender, EventArgs e)
-        {
-
         }
 
         private void Mainform_Load(object sender, EventArgs e)
         {
+            // Restore data grid if available
+            if (_fetchedData != null)
+            {
+                LoadDataIntoGrid(_fetchedData);
+            }
 
+            // Restore timestamp label
+            string lastTimestamp = ModuleHelper.GetLastLoadedTimestamp();
+            lblLastLoadTime.Text = string.IsNullOrEmpty(lastTimestamp)
+                ? "Last loaded: --"
+                : $"Last loaded: {lastTimestamp}";
         }
 
-        private void tabPage1_Click(object sender, EventArgs e)
+        #region Built-in filter function like Excel
+        // Add this to your form as a field to track filtered columns
+        private Dictionary<string, string> _activeFilters = new();
+        private void AvailableModuleTable_ColumnHeaderMouseClick(object sender, DataGridViewCellMouseEventArgs e)
         {
+            if (e.Button != MouseButtons.Right) return;
 
+            var filterable = new HashSet<string> {
+                "moduleTypeId",
+                "locationId",
+                "useCycle",
+                "select",
+                "currentLocationId",
+            }; // column names to filter
+            ModuleHelper.ShowFilterMenu(availableModuleTable, e.ColumnIndex, filterable, _activeFilters); // Excel-like filter
         }
 
-        private void tabPage3_Click(object sender, EventArgs e)
+        private void UsedModuleTable_ColumnHeaderMouseClick(object sender, DataGridViewCellMouseEventArgs e)
         {
+            if (e.Button != MouseButtons.Right) return;
 
+            var filterable = new HashSet<string> { "dataGridViewTextBoxColumn2", "dataGridViewTextBoxColumn3", "dataGridViewTextBoxColumn6" }; // column names to filter
+            ModuleHelper.ShowFilterMenu(selectedModuleTable, e.ColumnIndex, filterable, _activeFilters); // Excel-like filter
         }
 
+        #endregion
         private void availableModuleTable_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
             // Update the state of the Next button when a cell is clicked
-            UpdateNextButtonState();
             applyButton.Enabled = true; // Enable the Apply button on change
-        }
 
-        private void UpdateNextButtonState()
-        {
-            // Enable the Next button if at least one row is selected
-            nextButton.Enabled = availableModuleTable.Rows.Cast<DataGridViewRow>().Any(row => Convert.ToBoolean(row.Cells["select"].Value));
+            // Check and update the check cells
+            ModuleHelper.CheckAndUpdateCells(moduleQuantity);
+
+            // Update the projectInfoTable
+            ModuleHelper.UpdateCarbonCreditsAndLoads(availableModuleTable, projectInfoTable);
         }
 
         private bool allowTabSwitch = false; // Add a flag to allow tab switching programatically
@@ -136,182 +197,250 @@ namespace MBS.ui
             }
         }
 
-        private void nextButton_Click(object sender, EventArgs e)
+        private void tabControl2_Selecting(object sender, TabControlCancelEventArgs e)
         {
-            // Allow tab switch
-            allowTabSwitch = true;
+            // Block tabPage4 if the project is still in design
+            if (_projectInfoModel.ProjectStatus == "IN_DESIGN" && e.TabPage == tabPage4)
+            {
+                e.Cancel = true;
+                MessageBox.Show("This tab is locked because the project has not started yet.", "Access Denied", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+        }
 
-            // Clear existing rows in the selectedModuleTable
-            selectedModuleTable.Rows.Clear();
 
-            // Add selected rows from availableModuleTable to selectedModuleTable
+        #region Module-Use and End-Module-Use panel -> Confirm button logic
+        private async void confirmUse_Click(object sender, EventArgs e) /// Confirm button for New Project
+        {
+            // Step 0: Calculate and assign carbon credits/loads
+            var (totalCredits, totalLoads) = ModuleHelper.UpdateCarbonCreditsAndLoads(availableModuleTable, projectInfoTable);
+            _projectInfoModel.TotalCarbonCredits = totalCredits;
+            _projectInfoModel.TotalCarbonLoads = totalLoads;
+
+
+            // 1. Validate and assign project start date
+            if (!NewEndProjectPanelHelper.IsValidDateFormat(projectInfoTable, "Project Start Date", out string errorMessage, out DateTime parsedDate))
+            {
+                MessageBox.Show(errorMessage, "Invalid Date Format", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            else
+            {
+                _projectInfoModel.ProjectStartDate = parsedDate.ToString("yyyy-MM-dd");
+            }
+
+            // 2. Validate selected modules match the required ones
+            if (!NewEndProjectPanelHelper.ValidateSelectedModulesAgainstRequirements(availableModuleTable, moduleQuantity, out string mismatchError))
+            {
+                MessageBox.Show(mismatchError, "Module Selection Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // 3. Build selected module list
+            _selectedModuleIds.Clear();
+
             foreach (DataGridViewRow row in availableModuleTable.Rows)
             {
-                if (Convert.ToBoolean(row.Cells["select"].Value))
-                {
-                    selectedModuleTable.Rows.Add(
-                        row.Cells["module_id"].Value,
-                        row.Cells["module_type_id"].Value,
-                        row.Cells["production_year"].Value,
-                        row.Cells["production_date"].Value,
-                        row.Cells["status"].Value,
-                        row.Cells["location_id"].Value,
-                        row.Cells["last_update"].Value,
-                        row.Cells["last_updated_by"].Value,
-                        row.Cells["installation_date"].Value,
-                        row.Cells["disassembly_date"].Value,
-                        row.Cells["use_period"].Value,
-                        row.Cells["carbon_credits"].Value,
-                        row.Cells["carbon_loads"].Value
+                if (row.IsNewRow) continue;
 
-                    );
+                bool isSelected = row.Cells["select"]?.Value != null && Convert.ToBoolean(row.Cells["select"].Value);
+                string moduleId = row.Cells["moduleId"]?.Value?.ToString();
+
+                if (isSelected && !string.IsNullOrEmpty(moduleId))
+                {
+                    _selectedModuleIds.Add(moduleId);
                 }
             }
 
-            // Switch to the "Selected and Assigned Modules" tab
-            tabControl1.SelectedTab = tabPage2;
+            if (_selectedModuleIds.Count == 0)
+            {
+                MessageBox.Show("No modules selected.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
-            // Prevent manual tab switch
-            allowTabSwitch = false;
+            // 4. Confirm with user before proceeding
+            DialogResult confirmResult = MessageBox.Show(
+                "Are you sure you want to proceed with assigning the selected modules to this project?",
+                "Confirm Module Use",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question
+            );
+
+            if (confirmResult != DialogResult.Yes)
+            {
+                return; // User canceled, do not call API
+            }
+            // 5. Call the async method to POST to API
+
+            bool success = await APIMethod.ModuleUseAsync(_selectedModuleIds, _projectInfoModel);
+
+            if (success)
+            {
+                MessageBox.Show(
+                    "Selected modules have been successfully assigned to the project.",
+                    "Success",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information
+                );
+                this.Close();
+            }
+            else
+            {
+                MessageBox.Show(
+                    "Failed to assign selected modules to the project.",
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
+            }
         }
 
-        private void backButton_Click(object sender, EventArgs e)
+        private async void confirmEnd_Click(object sender, EventArgs e) // Confirm button event handler
         {
-            // Allow tab switch
-            allowTabSwitch = true;
+            // 1. Validate and assign project end date
+            if (!NewEndProjectPanelHelper.IsValidDateFormat(endProjectInfoTable, "Project End Date", out string errorMessage, out DateTime parsedDate))
+            {
+                MessageBox.Show(errorMessage, "Invalid Date Format", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            else
+            {
+                _projectInfoModel.ProjectEndDate = parsedDate.ToString("yyyy-MM-dd");
+            }
 
-            // Switch to the "Available Modules" tab
-            tabControl1.SelectedTab = tabPage1;
+            // 2. Assign values from endProjectInfoTable based on label in Cells[0]
+            foreach (DataGridViewRow row in endProjectInfoTable.Rows)
+            {
+                if (row.Cells[0]?.Value is string label && row.Cells[1]?.Value != null)
+                {
+                    switch (label.Trim())
+                    {
+                        //case "Destination Location ID":
+                        //    _projectInfoModel.DestinationLocationID = row.Cells[1].Value.ToString();
+                        //    _projectInfoModel.DestinationLocationID = null;
+                        //    break;
+                        case "Distributed carbon credits":
+                            if (float.TryParse(row.Cells[1].Value.ToString(), out float credits))
+                                _projectInfoModel.DistributedCarbonCredits = credits;
+                            break;
+                        case "Distributed carbon loads":
+                            if (float.TryParse(row.Cells[1].Value.ToString(), out float loads))
+                                _projectInfoModel.DistributedCarbonLoads = loads;
+                            break;
+                    }
+                }
+            }
+            // 3. Clear and repopulate _lastCycleModuleIds from selectedModuleTable
+            _lastCycleModuleIds.Clear();
 
-            // Prevent manual tab switch
-            allowTabSwitch = false;
+            foreach (DataGridViewRow row in selectedModuleTable.Rows)
+            {
+                if (row.Cells["lastCycle"]?.Value is bool isLastCycle && isLastCycle)
+                {
+                    string moduleId = row.Cells["dataGridViewTextBoxColumn1"]?.Value?.ToString();
+                    if (!string.IsNullOrEmpty(moduleId))
+                    {
+                        _lastCycleModuleIds.Add(moduleId);
+                    }
+                }
+            }
+
+            // Confirm with user before proceeding
+            DialogResult confirmResult = MessageBox.Show(
+                "Are you sure you want to proceed with these End-of-Life options to these modules for this project?",
+                "Confirm Ending Project",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question
+            );
+
+            if (confirmResult != DialogResult.Yes)
+            {
+                return; // User canceled, do not call API
+            }
+
+            // Call the API with both project info and lastCycleModuleIds
+            bool success = await APIMethod.ModuleUseEndAsync(_projectInfoModel, _lastCycleModuleIds);
+
+            if (success)
+            {
+                MessageBox.Show("Project use ended successfully. You may now reuse these modules.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                this.Close(); // Optionally close the form or refresh UI
+            }
+            else
+            {
+                MessageBox.Show(
+                    "Failed to end use of these selected modules.",
+                    "Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
+            }
         }
+        #endregion
 
-        private void applyButton_Click(object sender, EventArgs e)
+        private void applyButton_Click(object sender, EventArgs e) // Apply button
         {
             // Save selected data to the static store
-            SelectedDataStore.SaveSelectedModules(availableModuleTable);
+            SelectedDataStore.SaveSelectedModules(_projectInfoModel.CreationGUID, availableModuleTable);
 
             MessageBox.Show("Selected data has been saved temporarily.", "Information", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
             applyButton.Enabled = false; // Disable the Apply button after saving
         }
 
-
-
-        private void dataGridView1_CellContentClick_2(object sender, DataGridViewCellEventArgs e)
+        private async Task LoadSelectedModulesToTableAsync()
         {
+            var modules = await ModuleHelper.GetSelectedModulesAsync(_projectInfoModel.ProjectID);
 
-        }
+            if (modules == null) return;
 
-        private void tableLayoutPanel1_Paint(object sender, PaintEventArgs e)
-        {
-
-        }
-        #region Refresh data function and trigger event
-        private async void RefreshData()
-        {
-            try
+            // 1. Clear and populate selectedModuleTable
+            selectedModuleTable.Rows.Clear();
+            foreach (var mod in modules)
             {
-                APIMethod apiMethod = new APIMethod();
-                List<AvailableModule> data = await apiMethod.GetAvailableModuleAsync();
-                LoadDataIntoGrid(data);
+                selectedModuleTable.Rows.Add(
+
+                    mod.moduleId,
+                    mod.moduleTypeId,
+                    mod.productionDate,
+                    mod.useCycle,
+                    mod.carbonCredits,
+                    mod.carbonLoads,
+                    mod.carbonProductionLast,
+                    mod.carbonDisposalLast,
+                    null,
+                    mod.lastCycle
+                );
             }
-            catch
+
+            // 2. Count moduleTypeId
+            var typeCounts = ModuleHelper.CountModulesByType(modules);
+
+            // 3. Update the "Assigned" column in moduleQuantity
+            foreach (DataGridViewRow row in moduleQuantity.Rows)
             {
-                MessageBox.Show("Error fetching data", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-        private void refreshButton_Click(object sender, EventArgs e)
-        {
-            RefreshData();
-        }
-        #endregion
+                if (row.IsNewRow) continue;
 
-        private void label2_Click(object sender, EventArgs e)
-        {
+                string? moduleTypeId = row.Cells["moduleType"]?.Value?.ToString();
 
-        }
-                
-        #region New and End Project tabs, switching tab buttons code
-        private void button2_Click(object sender, EventArgs e)
-        {
-            using (var confirmationDialog = new ConfirmationDialog())
-            {
-                // Set the location of the confirmation dialog to the center of the Mainform 
-                confirmationDialog.Location = new System.Drawing.Point(Location.X + (Width - confirmationDialog.Width) / 2, Location.Y + (Height - confirmationDialog.Height) / 2);
-
-                if (confirmationDialog.ShowDialog() == DialogResult.OK)
+                if (!string.IsNullOrEmpty(moduleTypeId) && typeCounts.TryGetValue(moduleTypeId, out int count))
                 {
-                    // Call the POST API method here
-                    // Example: PostSelectedModulesToAPI();
+                    row.Cells["Assigned"].Value = count;
+                }
+                else
+                {
+                    row.Cells["Assigned"].Value = 0;
+                }
 
-                    // Switch to tabPage2 (Selected and Assigned Modules)
-                    allowTabSwitch = true;
-                    tabControl1.SelectedTab = tabPage2;
-                    allowTabSwitch = false;
-
-                    // Disable the backButton
-                    backButton.Enabled = false;
+                // Style "Selected" and "Check" columns
+                foreach (string columnName in new[] { "Selected", "Check" })
+                {
+                    if (row.Cells[columnName] is DataGridViewCell cell)
+                    {
+                        cell.Style.BackColor = SystemColors.Control;
+                        cell.Style.ForeColor = System.Drawing.Color.Gray;
+                    }
                 }
             }
         }
-        
-        /// <summary>
-        /// Disable manual tab switching
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void TabControl2_Selecting(object sender, TabControlCancelEventArgs e)
-        {
-            if (!allowTabSwitch)
-            {
-                e.Cancel = true; // Prevent manual tab switching
-            }
-        }
-
-        /// <summary>
-        /// Switch to the "End Project" tab
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void button1_Click(object sender, EventArgs e)
-        {
-            // Allow tab switch
-            allowTabSwitch = true;
-
-            // Switch to the "Available Modules" tab
-            tabControl2.SelectedTab = tabPage4;
-
-            // Prevent manual tab switch
-            allowTabSwitch = false;
-        }
-
-        /// <summary>
-        /// Switch back to the "New Project" tab
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void button4_Click(object sender, EventArgs e)
-        {
-            // Allow tab switch
-            allowTabSwitch = true;
-
-            // Switch to the "Available Modules" tab
-            tabControl2.SelectedTab = tabPage3;
-
-            // Prevent manual tab switch
-            allowTabSwitch = false;
-        }
-        #endregion
-
-        
-
-        private void textBox2_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        
     }
 }

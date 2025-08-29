@@ -1,6 +1,7 @@
 ﻿using Autodesk.Revit.DB;
 using Autodesk.Revit.Attributes;
 using Autodesk.Revit.UI;
+using System.Reflection;
 
 namespace MBS
 {
@@ -19,16 +20,18 @@ namespace MBS
 
                 // Create button data
                 PushButtonData buttonData = new PushButtonData(
-                "MBS",
-                "Open UI",
-                CoreAssembly.GetAssemblyLocation(),
-                "MBS.OpenUICommand");
+                    "MBS",
+                    "Open UI",
+                    Assembly.GetExecutingAssembly().Location,
+                    "MBS.OpenUICommand");
 
-                // Create push button based on button data
+
+                // Create push button based on button data       
                 PushButton pushButton = (PushButton)ribbonPanel.AddItem(buttonData);
 
-                // Set logo image for the button
-                pushButton.LargeImage = ResourceImage.GetIcon("MBS-Logo-32x32.png");                
+
+                // Set logo image for the button                
+                pushButton.LargeImage = ResourceImage.GetImageSource("MBS-Logo-32x32.png");                
             }
             catch (Exception e)
             {

@@ -1,8 +1,11 @@
 ﻿using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
+using TaskDialog = Autodesk.Revit.UI.TaskDialog;
 using System.Reflection;
 using MBS.ui;
+using System.Threading.Tasks;
+using System.Windows.Forms;
 
 
 namespace MBS
@@ -13,7 +16,6 @@ namespace MBS
     [Transaction(TransactionMode.Manual)]
     public class OpenUICommand : IExternalCommand
     {
-        
         /// <summary>
         /// Execute when the button is clicked. 
         /// Pop up the UI from Mainform.cs
@@ -25,10 +27,50 @@ namespace MBS
         {
             UIApplication uiApp = commandData.Application; 
             Document doc = uiApp.ActiveUIDocument.Document;
+            APIMethod apiMethod = new APIMethod();
+            ProjectInfo projectInfo = doc.ProjectInformation;
 
-            using(System.Windows.Forms.Form form = new Mainform(doc))
+            // Create a new ProjectInfoModel instance
+            string creationGuid = doc.CreationGUID.ToString();
+            ProjectInfoModel projectInfoModel = new ProjectInfoModel();
+            bool hasFetchedData = false;            
+            projectInfoModel.CreationGUID = doc.CreationGUID.ToString();
+            //TaskDialog.Show("Success", string.Format("Project GUID: {0}", projectInfoModel.CreationGUID));
+
+            using (ProjectInformationForm form = new ProjectInformationForm(projectInfoModel))
             {
-                if(form.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+                if (form.ShowDialog() != DialogResult.OK)
+                {
+                    return Result.Cancelled;
+                }
+                projectInfoModel = form.ProjectInfo;
+            }
+
+
+            // Update projectInfoModel with the values from the form
+            try
+            {
+                using (Transaction trans = new Transaction(doc, "Set Project Info"))
+                {
+                    trans.Start();
+
+                    projectInfo.get_Parameter(BuiltInParameter.PROJECT_STATUS).Set(projectInfoModel.ProjectStatus);
+                    projectInfo.get_Parameter(BuiltInParameter.PROJECT_NUMBER).Set(projectInfoModel.ProjectID);
+                    projectInfo.get_Parameter(BuiltInParameter.PROJECT_NAME).Set(projectInfoModel.ProjectName);
+                    projectInfo.get_Parameter(BuiltInParameter.PROJECT_ADDRESS).Set(projectInfoModel.LocationID);
+                    trans.Commit();
+                }
+                //TaskDialog.Show("Success", "Project information parameters updated successfully!");
+            }
+            catch (Exception ex)
+            {
+                TaskDialog.Show("Error", $"An error occurred: {ex.Message}");
+                return Result.Failed;
+            }
+            #region Open the Mainform dialog
+            using (System.Windows.Forms.Form form = new Mainform(commandData, projectInfoModel))
+            {
+                if (form.ShowDialog() == System.Windows.Forms.DialogResult.OK)
                 {
                     return Result.Succeeded;
                 }
@@ -37,45 +79,6 @@ namespace MBS
                     return Result.Failed;
                 }
             }
-
-            #region Dynamically load the MBS.ui assembly -> Not used
-            //try
-            //{
-            //    // Dynamically load the MBS.ui assembly
-            //    Assembly uiAssembly = Assembly.Load("MBS.ui");
-            //    if (uiAssembly == null)
-            //    {
-            //        message = "Failed to load MBS.ui assembly.";
-            //        return Result.Failed;
-            //    }
-
-            //    // Get the UIService type
-            //    Type uiServiceType = uiAssembly.GetType("MBS.ui.UIService");
-            //    if (uiServiceType == null)
-            //    {
-            //        message = "Failed to find UIService class in MBS.ui.";
-            //        return Result.Failed;
-            //    }
-
-            //    // Ensure UIService implements IUIService
-            //    if (Activator.CreateInstance(uiServiceType) is IUIService uiService)
-            //    {
-            //        // Show the UI
-            //        uiService.ShowUI();
-            //        return Result.Succeeded;
-            //    }
-            //    else
-            //    {
-            //        message = "UIService does not implement IUIService.";
-            //        return Result.Failed;
-            //    }
-            //}
-            //catch (System.Exception ex)
-            //{
-            //    message = ex.Message;                
-            //}
-
-            //return Result.Failed;
             #endregion
         }
     }

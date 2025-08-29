@@ -1,4 +1,8 @@
-﻿using System.Windows.Media.Imaging;
+﻿using System.Reflection;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.IO;
 
 namespace MBS
 {
@@ -7,18 +11,32 @@ namespace MBS
     /// </summary>
     public class ResourceImage
     {
-        public static BitmapImage GetIcon(string name)
+        public static ImageSource GetImageSource(string imageName)
         {
-            var stream = ResourceAssembly.GetAssembly().GetManifestResourceStream(ResourceAssembly.GetNamespace() + "Images." + name);
+            var assembly = Assembly.GetExecutingAssembly();
+            var assemblyLocation = Path.GetDirectoryName(assembly.Location);
+            // Navigate up to the base project directory from bin\Debug or bin\Release
+            var projectBaseDirectory = Directory.GetParent(assemblyLocation).Parent?.Parent?.FullName;
+
+            if (projectBaseDirectory == null)
+            {
+                throw new InvalidOperationException("Unable to determine the project base directory.");
+            }
+
+            // Build the path to the Images folder
+            var imagePath = Path.Combine(projectBaseDirectory, "Images", imageName);
+
+            if (!File.Exists(imagePath))
+            {
+                //throw new FileNotFoundException($"Image file '{imagePath}' not found.");
+                MessageBox.Show($"Image file '{imagePath}' not found.", "Error");
+            }
 
             var image = new BitmapImage();
-
-            // Construct and return the image 
             image.BeginInit();
-            image.StreamSource = stream;
+            image.UriSource = new Uri(imagePath);
+            image.CacheOption = BitmapCacheOption.OnLoad;
             image.EndInit();
-
-            // Return constructed BitmapImage. 
             return image;
         }
     }
