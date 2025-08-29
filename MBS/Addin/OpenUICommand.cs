@@ -1,9 +1,11 @@
 ﻿using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
+using TaskDialog = Autodesk.Revit.UI.TaskDialog;
 using System.Reflection;
 using MBS.ui;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 
 
 namespace MBS
@@ -25,73 +27,46 @@ namespace MBS
         {
             UIApplication uiApp = commandData.Application; 
             Document doc = uiApp.ActiveUIDocument.Document;
+            APIMethod apiMethod = new APIMethod();
+            ProjectInfo projectInfo = doc.ProjectInformation;
 
             // Create a new ProjectInfoModel instance
+            string creationGuid = doc.CreationGUID.ToString();
             ProjectInfoModel projectInfoModel = new ProjectInfoModel();
-
-            // Get the current project information
-            ProjectInfo projectInfo = doc.ProjectInformation;
+            bool hasFetchedData = false;            
             projectInfoModel.CreationGUID = doc.CreationGUID.ToString();
-            projectInfoModel.ProjectStatus = projectInfo.get_Parameter(BuiltInParameter.PROJECT_STATUS).AsString();
-            projectInfoModel.ProjectNumber = projectInfo.get_Parameter(BuiltInParameter.PROJECT_NUMBER).AsString();
-            projectInfoModel.ProjectName = projectInfo.get_Parameter(BuiltInParameter.PROJECT_NAME).AsString();
-            projectInfoModel.ProjectAddress = projectInfo.get_Parameter(BuiltInParameter.PROJECT_ADDRESS).AsString();
-            projectInfoModel.ProjectStartDate = projectInfo.get_Parameter(BuiltInParameter.PROJECT_ISSUE_DATE).AsString();
+            //TaskDialog.Show("Success", string.Format("Project GUID: {0}", projectInfoModel.CreationGUID));
 
-
-            // Check if CreationGUID exists in DB
-            APIMethod apiMethod = new APIMethod();
-            //bool projectExists = await apiMethod.ProjectExistsAsync(projectInfoModel.CreationGUID);
-            bool projectExists = false;
-
-            if (projectExists) // IF EXISTS
+            using (ProjectInformationForm form = new ProjectInformationForm(projectInfoModel))
             {
-                // Fetch project data from the database
-                //projectInfoModel = await apiMethod.GetProjectDataAsync(projectInfoModel.CreationGUID);
+                if (form.ShowDialog() != DialogResult.OK)
+                {
+                    return Result.Cancelled;
+                }
+                projectInfoModel = form.ProjectInfo;
+            }
 
-                // Show Input dialog with text boxes disabled
-                using (PullStatusForm form = new PullStatusForm(projectInfoModel, false))
-                {
-                    if (form.ShowDialog() != System.Windows.Forms.DialogResult.OK)
-                    {
-                        return Result.Cancelled;
-                    }
-                }
-            }
-            else // IF NOT EXISTS
+
+            // Update projectInfoModel with the values from the form
+            try
             {
-                // Show Input dialog with text boxes enabled
-                using (PullStatusForm form = new PullStatusForm(projectInfoModel, true))
+                using (Transaction trans = new Transaction(doc, "Set Project Info"))
                 {
-                    if (form.ShowDialog() != System.Windows.Forms.DialogResult.OK)
-                    {
-                        return Result.Cancelled;
-                    }
-                
-                    // Set the project parameter
-                    try
-                    {
-                        using (Transaction trans = new Transaction(doc, "Set Project Info"))
-                        {
-                            trans.Start();
-                        
-                            projectInfo.get_Parameter(BuiltInParameter.PROJECT_STATUS).Set(projectInfoModel.ProjectStatus);
-                            projectInfo.get_Parameter(BuiltInParameter.PROJECT_NUMBER).Set(projectInfoModel.ProjectNumber);
-                            projectInfo.get_Parameter(BuiltInParameter.PROJECT_NAME).Set(projectInfoModel.ProjectName);
-                            projectInfo.get_Parameter(BuiltInParameter.PROJECT_ADDRESS).Set(projectInfoModel.ProjectAddress);
-                            projectInfo.get_Parameter(BuiltInParameter.PROJECT_ISSUE_DATE).Set(projectInfoModel.ProjectStartDate);
-                            trans.Commit();
-                        }
-                        TaskDialog.Show("Success", "Project information parameters updated successfully!");
-                    }
-                    catch (Exception ex)
-                    {
-                        TaskDialog.Show("Error", $"An error occurred: {ex.Message}");
-                        return Result.Failed;
-                    }
+                    trans.Start();
+
+                    projectInfo.get_Parameter(BuiltInParameter.PROJECT_STATUS).Set(projectInfoModel.ProjectStatus);
+                    projectInfo.get_Parameter(BuiltInParameter.PROJECT_NUMBER).Set(projectInfoModel.ProjectID);
+                    projectInfo.get_Parameter(BuiltInParameter.PROJECT_NAME).Set(projectInfoModel.ProjectName);
+                    projectInfo.get_Parameter(BuiltInParameter.PROJECT_ADDRESS).Set(projectInfoModel.LocationID);
+                    trans.Commit();
                 }
+                //TaskDialog.Show("Success", "Project information parameters updated successfully!");
             }
-            
+            catch (Exception ex)
+            {
+                TaskDialog.Show("Error", $"An error occurred: {ex.Message}");
+                return Result.Failed;
+            }
             #region Open the Mainform dialog
             using (System.Windows.Forms.Form form = new Mainform(commandData, projectInfoModel))
             {

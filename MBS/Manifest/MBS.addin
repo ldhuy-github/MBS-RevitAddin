@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>MBS Tab</Name>
+    <Assembly>C:\Users\lydan\source\repos\ldhuy-github\MBS-RevitAddin\MBS\bin\Debug\net8.0-windows\MBS.dll</Assembly>
+    <AddInId>CB156761-22EA-431D-9D63-54337CC8865B</AddInId>
+    <FullClassName>MBS.App</FullClassName>
+    <VendorId>SBCML</VendorId>
+    <VendorDescription>SBCML Development Team</VendorDescription>
+    <Description>Mockup addin for Ly Dang Huy's thesis.</Description>
+  </AddIn>
+</RevitAddIns>

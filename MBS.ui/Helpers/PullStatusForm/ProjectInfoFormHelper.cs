@@ -2,7 +2,7 @@
 
 namespace MBS.ui.Helpers.PullStatusForm
 {
-    public static class PullStatusFormHelper
+    public static class ProjectInfoFormHelper
     {
         public static bool ValidateStartDate(TextBox textBox)
         {
@@ -16,9 +16,9 @@ namespace MBS.ui.Helpers.PullStatusForm
             }
 
             // Validate the input format
-            if (!DateTime.TryParseExact(startDateValue, "yyyy/MM/dd", null, System.Globalization.DateTimeStyles.None, out _))
+            if (!DateTime.TryParseExact(startDateValue, "yyyy-MM-dd", null, System.Globalization.DateTimeStyles.None, out _))
             {
-                MessageBox.Show("Please input the Start Date/Installation Date in the format yyyy/MM/dd.", "Invalid Format", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Please input the Start Date/Installation Date in the format yyyy-MM-dd.", "Invalid Format", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
 
@@ -49,5 +49,8 @@ namespace MBS.ui.Helpers.PullStatusForm
             }
             return true;
         }
+
+        
+
     }
 }
