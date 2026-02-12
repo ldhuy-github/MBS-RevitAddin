@@ -22,7 +22,7 @@ namespace MBS.ui
         {
             try
             {
-                string requestUrl = $"http://localhost:8080/revit/project-exists-info?creation-guid={creationGuid}";
+                string requestUrl = $"http://localhost:8080/mps/project/{creationGuid}";
                 HttpResponseMessage response = await client.GetAsync(requestUrl);
 
                 if (!response.IsSuccessStatusCode)
@@ -79,7 +79,7 @@ namespace MBS.ui
             // This is a placeholder implementation
             try
             {
-                HttpResponseMessage response = await client.GetAsync("http://localhost:8080/revit/module-types"); 
+                HttpResponseMessage response = await client.GetAsync("http://localhost:8080/mps/module/types"); 
                 response.EnsureSuccessStatusCode();
                 string data = await response.Content.ReadAsStringAsync();
 
@@ -113,7 +113,7 @@ namespace MBS.ui
             {
                 using (HttpClient client = new HttpClient())
                 {
-                    HttpResponseMessage response = await client.GetAsync("http://localhost:8080/revit/get-available-modules");
+                    HttpResponseMessage response = await client.GetAsync("http://localhost:8080/mps/module/available");
                     response.EnsureSuccessStatusCode();
                     string data = await response.Content.ReadAsStringAsync();
 
@@ -154,7 +154,7 @@ namespace MBS.ui
                 var json = JsonConvert.SerializeObject(body);
                 var content = new StringContent(json, Encoding.UTF8, "application/json");
 
-                HttpResponseMessage response = await client.PostAsync("http://localhost:8080/revit/create-project", content);
+                HttpResponseMessage response = await client.PostAsync("http://localhost:8080/mps/project/create", content);
 
                 string responseContent = await response.Content.ReadAsStringAsync(); // ← log this
 
@@ -205,7 +205,7 @@ namespace MBS.ui
 
             try
             {
-                var response = await client.PatchAsync("http://localhost:8080/revit/module-use", content);
+                var response = await client.PatchAsync("http://localhost:8080/mps/module/start-use", content);
 
                 if (response.IsSuccessStatusCode)
                 {
@@ -251,7 +251,7 @@ namespace MBS.ui
 
             try
             {
-                var response = await client.PatchAsync("http://localhost:8080/revit/module-use-end", content);
+                var response = await client.PatchAsync("http://localhost:8080/mps/module/end-use", content);
 
                 if (response.IsSuccessStatusCode)
                 {

@@ -180,7 +180,7 @@
             MinimizeBox = false;
             MinimumSize = new Size(600, 250);
             Name = "ProjectInformationForm";
-            Text = "Project Information from Database";
+            Text = "Project Information from Module Passport System Database";
             Load += PullStatusForm_Load;
             ResumeLayout(false);
             PerformLayout();

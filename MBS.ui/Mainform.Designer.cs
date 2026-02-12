@@ -30,11 +30,16 @@
         {
             DataGridViewCellStyle dataGridViewCellStyle1 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
+            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle4 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle5 = new DataGridViewCellStyle();
-            DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Mainform));
             moduleQuantity = new DataGridView();
+            moduleType = new DataGridViewTextBoxColumn();
+            Inmodel = new DataGridViewTextBoxColumn();
+            selected = new DataGridViewTextBoxColumn();
+            Check = new DataGridViewTextBoxColumn();
+            Assigned = new DataGridViewTextBoxColumn();
             tabControl1 = new TabControl();
             tabPage1 = new TabPage();
             progressBar1 = new ProgressBar();
@@ -81,11 +86,6 @@
             button6 = new Button();
             button7 = new Button();
             panel4 = new Panel();
-            moduleType = new DataGridViewTextBoxColumn();
-            Inmodel = new DataGridViewTextBoxColumn();
-            selected = new DataGridViewTextBoxColumn();
-            Check = new DataGridViewTextBoxColumn();
-            Assigned = new DataGridViewTextBoxColumn();
             ((System.ComponentModel.ISupportInitialize)moduleQuantity).BeginInit();
             tabControl1.SuspendLayout();
             tabPage1.SuspendLayout();
@@ -132,6 +132,52 @@
             moduleQuantity.RowTemplate.Height = 23;
             moduleQuantity.Size = new Size(639, 242);
             moduleQuantity.TabIndex = 3;
+            // 
+            // moduleType
+            // 
+            moduleType.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
+            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
+            moduleType.DefaultCellStyle = dataGridViewCellStyle2;
+            moduleType.DividerWidth = 1;
+            moduleType.HeaderText = "Module Type";
+            moduleType.MinimumWidth = 10;
+            moduleType.Name = "moduleType";
+            moduleType.ReadOnly = true;
+            moduleType.Resizable = DataGridViewTriState.True;
+            // 
+            // Inmodel
+            // 
+            Inmodel.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            Inmodel.DividerWidth = 1;
+            Inmodel.HeaderText = "In Model";
+            Inmodel.Name = "Inmodel";
+            Inmodel.ReadOnly = true;
+            // 
+            // selected
+            // 
+            selected.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            selected.DividerWidth = 1;
+            selected.HeaderText = "Selected";
+            selected.Name = "selected";
+            selected.ReadOnly = true;
+            // 
+            // Check
+            // 
+            Check.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            Check.DividerWidth = 1;
+            Check.HeaderText = "Check";
+            Check.Name = "Check";
+            Check.ReadOnly = true;
+            Check.Resizable = DataGridViewTriState.True;
+            // 
+            // Assigned
+            // 
+            Assigned.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            Assigned.DividerWidth = 1;
+            Assigned.HeaderText = "Assigned";
+            Assigned.Name = "Assigned";
+            Assigned.ReadOnly = true;
+            Assigned.Resizable = DataGridViewTriState.True;
             // 
             // tabControl1
             // 
@@ -645,52 +691,6 @@
             panel4.Size = new Size(1417, 50);
             panel4.TabIndex = 12;
             // 
-            // moduleType
-            // 
-            moduleType.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            dataGridViewCellStyle2.Alignment = DataGridViewContentAlignment.MiddleLeft;
-            moduleType.DefaultCellStyle = dataGridViewCellStyle2;
-            moduleType.DividerWidth = 1;
-            moduleType.HeaderText = "Module Type";
-            moduleType.MinimumWidth = 10;
-            moduleType.Name = "moduleType";
-            moduleType.ReadOnly = true;
-            moduleType.Resizable = DataGridViewTriState.True;
-            // 
-            // Inmodel
-            // 
-            Inmodel.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            Inmodel.DividerWidth = 1;
-            Inmodel.HeaderText = "In Model";
-            Inmodel.Name = "Inmodel";
-            Inmodel.ReadOnly = true;
-            // 
-            // selected
-            // 
-            selected.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            selected.DividerWidth = 1;
-            selected.HeaderText = "Selected";
-            selected.Name = "selected";
-            selected.ReadOnly = true;
-            // 
-            // Check
-            // 
-            Check.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            Check.DividerWidth = 1;
-            Check.HeaderText = "Check";
-            Check.Name = "Check";
-            Check.ReadOnly = true;
-            Check.Resizable = DataGridViewTriState.True;
-            // 
-            // Assigned
-            // 
-            Assigned.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
-            Assigned.DividerWidth = 1;
-            Assigned.HeaderText = "Assigned";
-            Assigned.Name = "Assigned";
-            Assigned.ReadOnly = true;
-            Assigned.Resizable = DataGridViewTriState.True;
-            // 
             // Mainform
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -707,7 +707,7 @@
             Margin = new Padding(3, 4, 3, 4);
             MaximizeBox = false;
             Name = "Mainform";
-            Text = "MBS ";
+            Text = "Module Passport System";
             Load += Mainform_Load;
             ((System.ComponentModel.ISupportInitialize)moduleQuantity).EndInit();
             tabControl1.ResumeLayout(false);

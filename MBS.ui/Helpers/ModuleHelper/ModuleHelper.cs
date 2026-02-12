@@ -390,7 +390,7 @@ namespace MBS.ui
             {
                 using (HttpClient client = new HttpClient())
                 {
-                    string requestUrl = $"http://localhost:8080/revit/get-selected-modules?projectId={projectId}";
+                    string requestUrl = $"http://localhost:8080/mps/project/{projectId}/selected";
                     HttpResponseMessage response = await client.GetAsync(requestUrl);
 
                     if (response.IsSuccessStatusCode)

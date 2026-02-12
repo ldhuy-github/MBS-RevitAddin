@@ -16,12 +16,12 @@ namespace MBS
             try
             {
                 // Create a new ribbon panel
-                RibbonPanel ribbonPanel = application.CreateRibbonPanel("MBS");
+                RibbonPanel ribbonPanel = application.CreateRibbonPanel("Module Passport System");
 
                 // Create button data
                 PushButtonData buttonData = new PushButtonData(
-                    "MBS",
-                    "Open UI",
+                    "MPS",
+                    "Open",
                     Assembly.GetExecutingAssembly().Location,
                     "MBS.OpenUICommand");
 

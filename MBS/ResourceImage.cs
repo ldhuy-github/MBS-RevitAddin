@@ -11,7 +11,7 @@ namespace MBS
     /// </summary>
     public class ResourceImage
     {
-        public static ImageSource GetImageSource(string imageName)
+        public static ImageSource GetImageSource(string imageName, int? decodePixelWidth = null, int? decodePixelHeight = null)
         {
             var assembly = Assembly.GetExecutingAssembly();
             var assemblyLocation = Path.GetDirectoryName(assembly.Location);
@@ -34,9 +34,16 @@ namespace MBS
 
             var image = new BitmapImage();
             image.BeginInit();
-            image.UriSource = new Uri(imagePath);
+            image.UriSource = new Uri(imagePath, UriKind.Absolute);
             image.CacheOption = BitmapCacheOption.OnLoad;
+
+            if (decodePixelWidth.HasValue)
+                image.DecodePixelWidth = decodePixelWidth.Value;
+            if (decodePixelHeight.HasValue)
+                image.DecodePixelHeight = decodePixelHeight.Value;
+
             image.EndInit();
+            image.Freeze(); // safe to share across threads
             return image;
         }
     }
